@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beam & frame playground</title>
+<meta name="claude:search" content="Interactive structural analysis playground for beams, frames and trusses. Drag loads, change supports, watch the bent shape, and solve step by step by the force method, slope-deflection, moment distribution, matrix flexibility or matrix stiffness. Includes sway diagrams, shear and moment diagrams, a workshop to build structures and practice problems. Also called a beam calculator or frame solver.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318232E'/%3E%3Cpath d='M32 8v17' stroke='%23FF5A3D' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M24 20l8 9 8-9z' fill='%23FF5A3D'/%3E%3Crect x='6' y='32' width='52' height='6' rx='2' fill='%23EEF1EC'/%3E%3Cpath d='M12 38l-6 10h12zM52 38l-6 10h12z' fill='%23EEF1EC'/%3E%3Cpath d='M4 52h16M44 52h16' stroke='%23EEF1EC' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -378,7 +379,7 @@ body.page-pr .pick:not(.settings):not(.news){display:none!important}
 .cgroup .gl{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
 .cgroup:last-child{flex-direction:row;align-items:flex-end;gap:12px}
 .cgroup:last-child .gl{position:absolute;opacity:0;pointer-events:none}
-.ccards{display:flex;gap:8px}
+.ccards{display:flex;gap:8px;flex-wrap:wrap}
 .ccard{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;min-width:190px}
 .ccard:hover{border-color:var(--muted);transform:translateY(-1px)}
 .ccard .ci svg{width:58px;height:30px;display:block;color:var(--ink)}
@@ -838,6 +839,81 @@ details.memei > summary{cursor:pointer;display:flex;justify-content:space-betwee
 .femrow:first-of-type{border-top:0}
 .femh{font-family:var(--font);font-size:13.5px}.femh small{color:var(--muted)}
 .femind{padding-left:2.2em}
+
+/* ---------- solve page: one reading column ---------- */
+.fmview{padding:18px 20px 60px;position:relative}
+.fmview .fm-grid{grid-template-columns:minmax(0,1fr);max-width:980px;margin:0 auto;gap:14px}
+.fmview .fm-grid>.card{padding:22px 26px 24px;border-radius:14px;box-shadow:none}
+.fmview .card h3{font-size:22px;gap:12px;align-items:center;margin-bottom:8px;line-height:1.2}
+.fmview .card h3 .step{width:30px;height:30px;font-size:16px;background:var(--deform);color:#fff}
+.fmview .card p{font-size:15.5px;color:var(--ink);max-width:70ch;margin:6px 0 12px}
+.fmview .card p.note,.fmview .card .note{font-size:13.5px;color:var(--muted)}
+.fmview .card .status.ok{color:var(--shear);font-weight:600}.fmview .card .status.bad{color:var(--load)}
+.fmview .eq,.fmview .femrow,.fmview .wline{font-family:"STIX Two Text","Times New Roman",serif;font-size:17px}
+.fmview .eq{background:var(--paper);border:0;border-radius:10px;padding:14px 18px;line-height:2}
+.fmview .eq .sm{font-size:13.5px}
+.fmview .sdt{font-size:15px}.fmview .sdt th{font-size:13px;padding:6px 8px}.fmview .sdt td{padding:7px 8px;font-size:15.5px}
+.fmview .sdt.lft th,.fmview .sdt.lft td{text-align:left}.fmview .sdt.lft td:last-child,.fmview .sdt.lft th:last-child{text-align:right}
+.fmview .sdt td.how{text-align:left;font-family:var(--font);font-weight:400;font-size:14px}.swt th:nth-child(2){text-align:left!important}.swt td:last-child{white-space:nowrap}
+.fmview .card canvas.mini{margin:12px 0;border:0}
+.fmview .femwork{border:0;padding:12px 16px}
+.solvehead{padding:16px 20px;background:var(--panel);box-shadow:none}
+.solvehead .ccards{flex-wrap:wrap;width:100%}
+.solvehead .ccard{flex:1 1 165px;min-width:0;padding:9px 12px}.solvehead .ccard .ci svg{width:40px;height:22px}
+.stepbar{position:sticky;top:-18px;z-index:6;display:flex;gap:8px;align-items:center;background:var(--paper);padding:10px 0;margin:-4px 0}
+.fm-grid{position:static}
+.stepnav{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.stepnav::-webkit-scrollbar{display:none}
+.stepnav button,.onestep{flex:none;border:0;background:transparent;border-radius:999px;padding:6px 12px 6px 6px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13.5px;display:flex;gap:7px;align-items:center}
+.stepnav button b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--muted) 18%,transparent);font-size:12.5px;color:var(--ink)}
+.stepnav button span{display:none;white-space:nowrap}.stepnav button[aria-current] span{display:block}.stepnav button{padding-right:6px}.stepnav button[aria-current]{padding-right:14px}
+.solvehead .ccard small{display:none}.solvehead .ccard .ct b{font-size:14.5px}
+.stepnav button:hover{color:var(--ink)}
+.stepnav button[aria-current]{background:color-mix(in srgb,var(--deform) 13%,var(--panel));color:var(--ink)}
+.stepnav button[aria-current] b{background:var(--deform);color:#fff}
+.onestep{padding:7px 14px;border:1px solid var(--line);background:var(--panel)}
+.onestep[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.card.off{display:none}
+.stepfoot{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:600}
+.stepfoot .btn{padding:10px 18px;font-size:15px}
+.dist{border-collapse:collapse;font-family:var(--cond);font-size:16px;font-weight:600;margin:6px 0;min-width:min(100%,460px)}
+.dist th{text-align:left;font-weight:600;color:var(--muted);font-size:14px;padding:5px 16px 5px 0;white-space:nowrap}
+.dist td{text-align:right;padding:5px 14px;white-space:nowrap}
+.dist .j0{border-left:1px solid var(--line)}
+.dist .jh2 td{text-align:center;color:var(--muted);font-size:14px}
+.dist .mem td{font-weight:700;border-bottom:1.5px solid var(--ink)}.dist .mem th{border-bottom:1.5px solid var(--ink)}
+.dist .df td{color:var(--deform)}.dist .fem td,.dist .fem th{border-top:1px solid var(--line)}
+.dist .dist td,.dist .dist th{border-bottom:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+.dist .dist td{font-weight:600}.dist .co td{color:var(--muted)}
+.dist .tot td,.dist .tot th{border-top:4px double var(--ink);font-weight:700;color:var(--ink);font-size:17px}
+.wlines{display:flex;flex-direction:column;gap:10px}
+.wline{line-height:1.75;overflow-x:auto}.wline .ind{display:block;padding-left:1.6em}.wline .sm{color:var(--muted);font-family:var(--font);font-size:13.5px}
+.wline>b:first-child{font-family:var(--font);font-size:15px}
+.boxed{border:1.5px solid var(--deform);border-radius:4px;padding:2px 8px}
+.plan{margin:4px 0 14px;padding-left:22px;font-size:15.5px;line-height:1.55;max-width:70ch}.plan li{margin:4px 0}
+.fmview details.vwork{border:0;background:var(--paper);padding:12px 16px}
+.mxrow{display:flex;flex-wrap:wrap;gap:16px 34px;align-items:center;overflow-x:auto;padding:6px 2px 10px}
+.mx{display:inline-flex;align-items:center;gap:10px;max-width:100%;overflow-x:auto;flex:none}
+.mxn{font-family:"STIX Two Text","Times New Roman",serif;font-size:17px;white-space:nowrap}
+.mtx{border-collapse:separate;border-spacing:0;font-family:"STIX Two Text","Times New Roman",serif;font-size:16px;font-variant-numeric:tabular-nums lining-nums}
+.mtx td{padding:4px 10px;text-align:right;white-space:nowrap}
+.mtx .l,.mtx .r{position:relative}
+.mtx .l::before,.mtx .r::after{content:"";position:absolute;top:0;bottom:0;width:7px;box-sizing:border-box;border:0 solid var(--ink);pointer-events:none}
+.mtx .l::before{left:0;border-left-width:1.6px}.mtx .r::after{right:0;border-right-width:1.6px}
+.mtx .t::before,.mtx .t::after{border-top-width:1.6px}.mtx .b::before,.mtx .b::after{border-bottom-width:1.6px}
+.mtx .mc td,.mtx .mr{color:var(--deform);font-family:var(--cond);font-weight:700;font-size:14px}.mtx .mr{text-align:left;padding-left:12px}
+.mtx .hot{background-color:color-mix(in srgb,var(--deform) 14%,transparent)}
+.hotk{background:color-mix(in srgb,var(--deform) 14%,transparent);padding:1px 6px;border-radius:4px}
+.rs{color:var(--muted);opacity:.75;font-weight:500}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15;margin-left:4px;font-size:15px}.fr i:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.mset{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:4px 0 6px}.mset .seg{box-shadow:none}.mset .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}.mset .num input{width:90px}
+.paper .dist,.paper .mtx{font-size:12.5px}.paper .dist td{padding:3px 7px}.paper .mtx td{padding:2px 6px}.paper .mxrow{overflow:visible;gap:8px 18px}.paper .mx,.paper .wline{overflow:visible}.paper .mxn,.paper .wline{font-size:14px}
+.paper .plan{font-size:14px}
+@media print{.paper .dist,.paper .mxrow{break-inside:avoid}}
+@media (max-width:760px){.fmview{padding:12px 10px 40px}.stepbar{top:-12px}.fmview .fm-grid>.card{padding:16px 14px}.solvehead{padding:12px}.solvehead .ccard{flex-basis:140px}}
+
+.nb{white-space:nowrap}
+@media (max-width:860px){.fmview{overflow:visible}.stepbar{top:0}.fmview .card{scroll-margin-top:64px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 </head>
@@ -948,6 +1024,7 @@ details.memei > summary{cursor:pointer;display:flex;justify-content:space-betwee
       </div>
       <div class="fmview" id="fmView" hidden></div>
       <div class="fmview" id="sdView" hidden></div>
+      <div class="fmview" id="mxView" hidden></div>
       <div class="fmview" id="vwView" hidden></div>
       <div class="fmview" id="stView" hidden></div>
       <div class="fmview" id="prView" hidden></div>
@@ -1108,6 +1185,8 @@ const PRESETS = [
   {page:'ind', id:'portalpin', name:'Pinned portal', kind:'frame', W:8, H:4, gen:PORTAL, supports:{0:'pin',3:'pin'}, loads:[{type:'udl',m:1,ta:0,tb:1,mag:10,dir:'down'},{type:'point',m:0,t:1,mag:15,dir:'right'}]},
   {page:'ind', id:'gable', name:'Gable frame', kind:'frame', W:10, H:4, gen:(L,H)=>({nodes:[[0,0],[0,H],[L/2,H+L*0.2],[L,H],[L,0]], members:[[0,1],[1,2],[2,3],[4,3]]}), supports:{0:'fixed',4:'fixed'}, loads:[{type:'udl',m:1,ta:0,m2:2,tb:1,mag:8,dir:'down'}]},
   {page:'ind', id:'bay2', name:'Two-bay frame', kind:'frame', W:12, H:4, gen:(L,H)=>({nodes:[[0,0],[0,H],[L/2,H],[L/2,0],[L,H],[L,0]], members:[[0,1],[1,2],[3,2],[2,4],[5,4]]}), supports:{0:'fixed',3:'fixed',5:'fixed'}, loads:[{type:'udl',m:1,ta:0,m2:3,tb:1,mag:10,dir:'down'},{type:'point',m:0,t:1,mag:15,dir:'right'}]},
+  {page:'ind', id:'batter', name:'Battered frame', kind:'frame', W:8, H:4, gen:(L,H)=>({nodes:[[0,0],[L*0.25,H],[L*0.875,H],[L,0]], members:[[0,1],[1,2],[3,2]]}), supports:{0:'fixed',3:'pin'}, loads:[{type:'udl',m:1,ta:0,tb:1,mag:20,dir:'down'},{type:'point',m:0,t:1,mag:40,dir:'right'}]},
+  {page:'ind', id:'truss', name:'Truss', kind:'frame', W:6, H:4, gen:(L,H)=>({nodes:[[0,0],[L/2,0],[L,0],[L/2,H]], members:[[0,3],[1,3],[2,3]]}), supports:{0:'pin',1:'pin',2:'pin'}, hinges:{3:true}, loads:[{type:'point',m:1,t:1,mag:150,dir:'right'},{type:'point',m:1,t:1,mag:300,dir:'down'}]},
   {page:'ind', id:'storey2', name:'Two-storey frame', kind:'frame', W:6, H:3.5, gen:(L,H)=>({nodes:[[0,0],[0,H],[0,2*H],[L,0],[L,H],[L,2*H]], members:[[0,1],[1,2],[3,4],[4,5],[1,4],[2,5]]}), supports:{0:'fixed',3:'fixed'}, loads:[{type:'udl',m:4,ta:0,tb:1,mag:10,dir:'down'},{type:'udl',m:5,ta:0,tb:1,mag:6,dir:'down'},{type:'point',m:0,t:1,mag:10,dir:'right'},{type:'point',m:1,t:1,mag:10,dir:'right'}]},
 ];
 
@@ -1115,7 +1194,7 @@ const state = {
   preset:null, kind:'beam', spans:[8], W:8, H:4,
   nodes:[], members:[], runs:[], runOf:[], supports:{}, loads:[],
   mat:'steel', E:200, I:8000, A:1e5, page:'det', view:'play', fm:{sel:null,showM:false,showV:false,showN:false}, tab:'edit', hinges:{}, cgeo:{nodes:[],members:[],mid:1}, units:'si', memK:{}, ccw:true, eachColor:false, theme:'auto', colors:{}, showBent:true,
-  settle:{}, diagram:'none', bmSide:'tension', probe:{run:0,s:0,show:true}, showDims:true, scaleMul:1, baseScale:null, result:null, hl:null
+  settle:{}, diagram:'none', bmSide:'tension', probe:{run:0,s:0,show:true}, msA:10, msReal:false, oneStep:false, showDims:true, scaleMul:1, baseScale:null, result:null, hl:null
 };
 const isBeam = () => state.kind==='beam';
 
@@ -1212,7 +1291,7 @@ function expandLoads(){
           out.push({id:l.id, type:'udl', m:g.m, a, b, wa, wb, mag:Math.max(l.mag,l.mag2), dir:l.dir}); }
       });
     } else {
-      const {m,t}=loadMember(l);
+      let {m,t}=loadMember(l); if(t<0.004) t=0; else if(t>0.996) t=1; // the solver treats this as being on the joint
       out.push({id:l.id, type:l.type, m, t, mag:l.mag, dir:l.dir});
     }
   });
@@ -1310,7 +1389,7 @@ function solve(opts={}){
     EL.forEach(l=>{ if(l.m===mi && l.type!=='udl'){ let best=list[0]; list.forEach(e=>{ if(Math.abs(e.t-l.t)<Math.abs(best.t-l.t)) best=e; }); loadNode.set(l.id,best.n); } });
   });
   const nd=nodes.length*3, K=new Float64Array(nd*nd), F=new Float64Array(nd);
-  const E=state.E*1e6, I=state.I*1e-8, Aa=state.A*1e-4, EI=E*I, EA=E*Aa;
+  const E=state.E*1e6, I=state.I*1e-8, Aa=(isTruss()?state.msA:state.A)*1e-4, EI=E*I, EA=E*Aa;
   const els=[];
   // internal hinges: at a hinge joint every member except one gets a released (pinned) end
   const HG=opts.hinges||state.hinges||{}, rel=new Set();
@@ -2421,7 +2500,7 @@ document.querySelectorAll('#diag button').forEach(b=>b.onclick=()=>{
   $('#sideWrap').hidden=state.diagram!=='M';
   updateLegend(); draw();
 });
-$('#bmSide').onchange=e=>{ state.bmSide=e.target.value; updateLegend(); if(state.view==='fm') renderFM(); else if(state.view==='sd') renderSDView(); else draw(); };
+$('#bmSide').onchange=e=>{ state.bmSide=e.target.value; updateLegend(); if(state.view==='fm') renderFM(); else if(state.view==='sd') renderSDView(); else if(isMx(state.view)) renderMX(); else draw(); };
 $('#exag').oninput=e=>{ state.scaleMul=10**(+e.target.value); updateReadout(); draw(); };
 $('#fit').onclick=()=>{ fitScale(); $('#exag').value=0; state.scaleMul=1; updateReadout(); startSpring(); };
 $('#bent').onclick=e=>{ state.showBent=!state.showBent; e.currentTarget.setAttribute('aria-pressed',state.showBent?'true':'false');
@@ -2434,15 +2513,15 @@ $('#wobble').onclick=e=>{ wobbleOn=!wobbleOn; e.currentTarget.setAttribute('aria
 
 /* ---------- state flow ---------- */
 function fitScale(){ const r=state.result; if(r&&!r.unstable&&r.maxDisp>1e-12) state.baseScale=0.1*structSpan().span/r.maxDisp; }
-function recompute(){ state.result=solve(); historyTouch(); if(state.page==='il') ensureIL(); if(state.runs.length&&state.preset&&defaults[state.preset]){ saved[state.preset]=snapshot(); persist(); updateEditedMarks(); } if(state.baseScale==null) fitScale(); updateReadout(); renderReactions(); updateReacLegend(); updateProbeOut(); updateIntro(); updateWsStatus(); if(state.page==='ws') updateDesignState(); if((state.view==='vw'||state.view==='st') && !detSolvable()) setView('play'); else if((state.view==='fm'||state.view==='sd') && detSolvable() && state.page!=='ind') setView(detTarget()); updateSolveFab();
-  if(state.view==='fm') renderFM(); else if(state.view==='sd') renderSDView(); else if(state.view==='vw') renderVW(); else if(state.view==='st') renderST(); else draw(); if(state.page==='il') updateIL(); }
+function recompute(){ state.result=solve(); historyTouch(); if(state.page==='il') ensureIL(); if(state.runs.length&&state.preset&&defaults[state.preset]){ saved[state.preset]=snapshot(); persist(); updateEditedMarks(); } if(state.baseScale==null) fitScale(); updateReadout(); renderReactions(); updateReacLegend(); updateProbeOut(); updateIntro(); updateWsStatus(); if(state.page==='ws') updateDesignState(); if((state.view==='vw'||state.view==='st') && !detSolvable()) setView('play'); else if(isInd(state.view) && detSolvable() && state.page!=='ind') setView(detTarget()); updateSolveFab();
+  if(state.view==='fm') renderFM(); else if(state.view==='sd') renderSDView(); else if(isMx(state.view)) renderMX(); else if(state.view==='vw') renderVW(); else if(state.view==='st') renderST(); else draw(); if(state.page==='il') updateIL(); }
 /* ---------- saved structures: every preset remembers its edits ---------- */
 const SAVE_KEY='bfp-structures';
 let saved={}, defaults={}, lastPreset={}, saveTimer=0;
 try{ const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'); saved=raw.saved||{}; lastPreset=raw.last||{}; }catch(e){}
 function snapshot(){
   return JSON.parse(JSON.stringify({kind:state.kind, spans:state.spans, W:state.W, H:state.H, supports:state.supports, settle:state.settle,
-    loads:state.loads, mat:state.mat, E:state.E, I:state.I, memK:state.memK||{}, hinges:state.hinges||{}, ...(state.preset==='custom'?{cgeo:state.cgeo}:{})}));
+    loads:state.loads, mat:state.mat, E:state.E, I:state.I, memK:state.memK||{}, hinges:state.hinges||{}, ...(state.msA!==10?{msA:state.msA}:{}), ...(state.preset==='custom'?{cgeo:state.cgeo}:{})}));
 }
 const cmpKey=sn=>JSON.stringify({...sn, loads:sn.loads.map(({id,...rest})=>rest)});
 function isModified(id){ return !!(saved[id] && defaults[id] && cmpKey(saved[id])!==cmpKey(defaults[id])); }
@@ -2458,7 +2537,7 @@ function updateEditedMarks(){
   const r=$('#resetBtn'); if(r){ r.disabled=!mod; r.title=mod?'Reset this structure to its original setup':'Nothing to reset yet'; }
 }
 function applyDefaults(p){
-  state.kind=p.kind; state.hinges={...(p.hinges||{})}; state.memK={};
+  state.kind=p.kind; state.hinges={...(p.hinges||{})}; state.memK={}; state.msA=p.msA||10;
   if(p.id==='custom') state.cgeo=JSON.parse(JSON.stringify(p.cgeo||{nodes:[],members:[],mid:1}));
   if(p.kind==='beam'&&p.spans) state.spans=p.spans.slice(); else if(p.kind!=='beam'){ state.W=p.W; state.H=p.H; }
   state.supports={...p.supports}; state.settle={...(p.settle||{})}; state.loads=[]; state.runs=[];
@@ -2471,7 +2550,7 @@ function applyDefaults(p){
   });
 }
 function applySnapshot(sn){
-  state.kind=sn.kind; state.hinges={...(sn.hinges||{})}; state.memK={...(sn.memK||{})};
+  state.kind=sn.kind; state.msA=sn.msA||10; state.hinges={...(sn.hinges||{})}; state.memK={...(sn.memK||{})};
   if(sn.cgeo) state.cgeo=JSON.parse(JSON.stringify(sn.cgeo));
   if(sn.kind==='beam'&&sn.spans) state.spans=sn.spans.slice(); else if(sn.kind!=='beam'){ state.W=sn.W; state.H=sn.H; }
   state.supports={...sn.supports}; state.settle={...sn.settle}; state.runs=[];
@@ -2709,6 +2788,7 @@ function renderSDView(){
   // ignore numerically tiny chord rotations (from the very stiff axial members)
   const psiMax=Math.max(0,...sd.members.map(m=>Math.abs(m.psi)));
   sd.members.forEach(m=>{ if(Math.abs(m.psi)<Math.max(1e-6,1e-3*psiMax)) m.psi=0; });
+  const mds=kin.sway?swayModes():[], modes=mds.length===kin.sway?mds:[], sys=modes.length===kin.sway?sdSystem(kin,sd,modes):null;
   const cards=[];
   // 1. kinematic indeterminacy
   const pinNodes=kin.rot.filter(n=>{ const d=R[n]||[]; return d.includes(0)||d.includes(1); });
@@ -2721,7 +2801,7 @@ function renderSDView(){
     ${state.nodes.some((_,n)=>isHingeNode(n))?`<p>Internal hinge${state.nodes.filter((_,n)=>isHingeNode(n)).length>1?'s':''} at ${state.nodes.map((_,n)=>n).filter(n=>isHingeNode(n)).map(letter).join(', ')}: the moment there is zero, so members meeting the hinge use the modified equation and the hinge rotation isn't an unknown.</p>`:''}
     ${pinEnds.length?`<p><b>${pinEnds.map(letter).join(', ')}</b> ${pinEnds.length>1?'are pins or rollers':'is a '+(state.supports[pinEnds[0]]==='roller'?'roller':'pin')} at the end of a member, so the moment there is zero. That member uses the modified equation M = (3EI/L)(θ − ψ) + FEM′, and ${pinEnds.map(th).join(', ')} ${pinEnds.length>1?'are':'is'} not counted as unknown${pinEnds.length>1?'s':''}.</p>`
       : pinNodes.length?`<p>Tip: at a pinned or roller end (${pinNodes.map(letter).join(', ')}) you can use the modified equation M = (3EI/L)(θ − ψ) + FEM′ to remove that rotation from the unknowns. Turn on the option above to do that.</p>`:''}
-    ${kin.sway?`<p>This structure can sway, so the chord rotations ψ of the columns are unknown too, and you need one extra equation per sway (horizontal equilibrium, written with column shears).</p>`:''}
+    ${kin.sway?`<p>This structure can sway, so the chord rotations ψ of the columns are unknown too, and you need one extra equation per sway. Step 3 draws the sway.</p>`:''}
     <canvas class="mini" id="sdKin" style="height:280px"></canvas>
     <p class="note">The blue line is how the loads bend the structure (exaggerated). Each red tangent shows an unknown joint rotation θ measured from the original member${kin.sway?', and Δ marks joints that move sideways or down':''}${Object.keys(state.settle).some(n=>state.settle[n])?'. A settled support is drawn where it ends up (its original spot is faded); that movement is known, so it isn\'t an unknown':''}.</p></div>`);
   // 2. fixed-end moments
@@ -2732,7 +2812,9 @@ function renderSDView(){
     ${sd.members.map(m=>{ const f=modFEM(m); return `<tr><td>${nm(m.a,m.b)}</td><td>${fmt(m.L*Lf,2)}</td>${anyRel?`<td>${caseOf(m)}</td>`:''}<td>${Mv(f.ab)}</td><td>${Mv(f.ba)}</td></tr>`; }).join('')}</table>${femWorkingHTML(sd)}</div>`);
   // 3. chord rotations
   const psiKnown=kin.sway===0;
-  cards.push(`<div class="card"><h3><span class="step">3</span>Chord rotations ψ</h3><p>ψ is how much a member's straight line between its ends rotates (${signName()}): ψ = Δ/L. It comes from support settlement or sway.</p>
+  if(modes.length) cards.push(`<div class="card wide"><h3><span class="step">3</span>Sway diagram and chord rotations ψ</h3>${modes.map((md,k)=>`<p>${swayWords(md)}</p><canvas class="mini" id="sdSw${k}" style="height:330px"></canvas>${swayWorking(md)}`).join('')}
+    <p class="note">Dashed is the frame before. Blue is after the sway, with the members kept straight. Each joint moves at 90° to the leg that ties it to a support. ψ is the turn of the straight line between a member's ends.${sys&&sys.psi0.some(Boolean)?' Support settlement adds a known turn on top: '+sd.members.filter(m=>sys.psi0[m.m]).map(m=>`${nm(m.a,m.b)} ${fmt(sys.psi0[m.m]*1000,3)} mrad`).join(', ')+'.':''}</p></div>`);
+  else cards.push(`<div class="card"><h3><span class="step">3</span>Chord rotations ψ</h3><p>ψ is how much a member's straight line between its ends rotates (${signName()}): ψ = Δ/L. It comes from support settlement or sway.</p>
     <table class="sdt"><tr><th>Member</th><th>ψ</th><th>Source</th></tr>${sd.members.map(m=>`<tr><td>${nm(m.a,m.b)}</td><td>${Math.abs(m.psi)<1e-9?'0':psiKnown?fmt(m.psi*1000,3)+' mrad':'unknown'}</td><td>${Math.abs(m.psi)<1e-9?'–':psiKnown?'settlement':'sway'}</td></tr>`).join('')}</table></div>`);
   // 4. equations
   let eqs='';
@@ -2755,7 +2837,7 @@ function renderSDView(){
     const hdr = m.relA&&m.relB ? `Member ${A}${B}, L = ${fmt(L,2)} ${uu('len')}: hinged at both ends, so both end moments are zero`
       : (m.relA||m.relB) ? `Member ${A}${B}, L = ${fmt(L,2)} ${uu('len')}: ${(m.relA?m.pinA:m.pinB)?((state.supports[m.relA?m.a:m.b]==='roller'?'roller':'pin')+' at the end '+(m.relA?A:B)):'hinge at '+(m.relA?A:B)}, so use the modified equation M = (3EI/L)(θ − ψ) + FEM′, with FEM′ = FEM<sub>near</sub> − ½FEM<sub>far</sub>`
       : `Member ${A}${B}, L = ${fmt(L,2)} ${uu('len')}: M = (2EI/L)(2θ<sub>near</sub> + θ<sub>far</sub> − 3ψ) + FEM`;
-    eqs+=`<div class="sdblk"><div class="sm">${hdr}${Math.abs((m.k||1)-1)>1e-9?` &nbsp;·&nbsp; <b>this member is ${kLabel(m.k)}</b>, so its stiffness terms are multiplied by ${+m.k.toPrecision(4)}`:''}</div>${end(m.a,m.b,m.FEMab,A+B,m.FEMba,m.relA,m.relB)}<br>${end(m.b,m.a,m.FEMba,B+A,m.FEMab,m.relB,m.relA)}</div>`;
+    eqs+=`<div class="sdblk"><div class="sm">${hdr}${Math.abs((m.k||1)-1)>1e-9?` &nbsp;·&nbsp; <b>this member is ${kLabel(m.k)}</b>, so its stiffness terms are multiplied by ${+m.k.toPrecision(4)}`:''}</div>${modes.length&&sys?`M<sub>${A+B}</sub> = ${sys.txt(sys.row(m,0))}<br>M<sub>${B+A}</sub> = ${sys.txt(sys.row(m,1))}`:end(m.a,m.b,m.FEMab,A+B,m.FEMba,m.relA,m.relB)+'<br>'+end(m.b,m.a,m.FEMba,B+A,m.FEMab,m.relB,m.relA)}</div>`;
   });
   cards.push(`<div class="card wide"><h3><span class="step">4</span>Slope-deflection equations</h3><p><b>Sign convention: ${signName()}</b> for moments, rotations θ and chord rotations ψ. Write the equation for both ends of every member. Rotations at fixed supports are zero, so they drop out${psiKnown&&sd.members.some(m=>Math.abs(m.psi)>1e-9)?', and known settlement chord rotations are already worked into the numbers':''}. Moments in ${mu}, EI in ${uu('EI')}.</p><div class="eq">${eqs}</div></div>`);
   // 5. equilibrium
@@ -2765,13 +2847,15 @@ function renderSDView(){
     let applied=0; (r.EL||[]).forEach(l=>{ if(l.type!=='moment') return; const [a,b]=state.members[l.m]; const at=l.t<1e-6?a:l.t>1-1e-6?b:-1; if(at===n) applied+=(l.dir==='cw'?1:-1)*l.mag*SG(); });
     eqm+=`Joint ${letter(n)}: ${ends.join(' + ')} = ${Math.abs(applied)>1e-9?fmt(uc(applied,'moment'),2)+` (applied moment, ${state.ccw?'anticlockwise':'clockwise'} +)`:'0'}<br>`;
   });
-  if(kin.sway) eqm+=`<span class="sm">Plus ${kin.sway} sway equation${kin.sway>1?'s':''}: horizontal equilibrium of each storey, with column shear V = −(M<sub>top</sub> + M<sub>bottom</sub>)/h plus any load on the column.</span>`;
-  cards.push(`<div class="card wide"><h3><span class="step">5</span>Joint equilibrium</h3><p>The member end moments around each unknown joint must balance. That gives one equation per unknown rotation.</p><div class="eq">${eqm||'No unknown rotations.'}</div></div>`);
+  if(kin.sway&&!sys) eqm+=`<span class="sm">Plus ${kin.sway} sway equation${kin.sway>1?'s':''}: horizontal equilibrium of each storey, with column shear V = −(M<sub>top</sub> + M<sub>bottom</sub>)/h plus any load on the column.</span>`;
+  const swq=modes.length&&sys?`<p>The sway needs one more equation${modes.length>1?' each':''}. Push the frame through the sway sketch: the end moments (times each member's ψ) and the loads must do zero total work. For a frame with vertical columns this is the same as ΣF<sub>x</sub> = 0 with column shears, and for sloped legs it is the same as taking moments about the point where the legs meet.</p><div class="eq">${modes.map(md=>`Sway${modes.length>1?' '+md.name:''}: ${swayEqTxt(md)}`).join('<br>')}</div>`:'';
+  cards.push(`<div class="card wide"><h3><span class="step">5</span>Equilibrium equations</h3><p>The end moments around each unknown joint must balance. That gives one equation per unknown rotation.</p><div class="eq">${eqm||'No unknown rotations.'}</div>${swq}${sys&&sys.eq.length?`<p>Put the step 4 equations in and collect terms:</p><div class="eq">${sys.eq.map((e,i)=>`(${i+1}) &nbsp; ${sys.eqTxt(e)}`).join('<br>')}</div>`:''}</div>`);
   // 6. solution
   cards.push(`<div class="card wide"><h3><span class="step">6</span>Solve and substitute back</h3><p>Solving the equations gives the rotations${kin.sway?' and sway':''}; putting them back gives every end moment.</p>
     <table class="sdt"><tr><th>Unknown (${signName()})</th><th>Value</th><th>× EI (${uu('EI')})</th></tr>
     ${kin.rot.map(n=>`<tr><td>${th(n)}</td><td>${fmt(sd.theta[n]*1000,4)} mrad</td><td>${fmt(sd.theta[n]*EI,2)}</td></tr>`).join('')}
-    ${!psiKnown?sd.members.filter(m=>Math.abs(m.psi)>1e-9).map(m=>`<tr><td>ψ<sub>${nm(m.a,m.b)}</sub></td><td>${fmt(m.psi*1000,4)} mrad</td><td>${fmt(m.psi*EI,2)}</td></tr>`).join(''):''}</table>
+    ${modes.length&&sys?modes.map((md,i)=>{ const v=state.result.u[3*md.n+md.d]*md.dir; return `<tr><td>${md.name}</td><td>${dispTxt(v,md.d)}</td><td>${fmt(uc(v,'len')*EI,2)}</td></tr>`; }).join(''):!psiKnown?sd.members.filter(m=>Math.abs(m.psi)>1e-9).map(m=>`<tr><td>ψ<sub>${nm(m.a,m.b)}</sub></td><td>${fmt(m.psi*1000,4)} mrad</td><td>${fmt(m.psi*EI,2)}</td></tr>`).join(''):''}</table>
+    ${modes.length===1&&sys?`<p>${Math.abs(state.result.u[3*modes[0].n+modes[0].d])<1e-6*Math.max(1e-3,r.maxDisp*1000)?'Δ is zero, so the loads are balanced and the frame doesn\'t sway at all.':state.result.u[3*modes[0].n+modes[0].d]*modes[0].dir>0?`Δ is positive, so the frame really does sway ${dirWord(modes[0])}, as drawn.`:`Δ is negative, so the frame really sways the <b>opposite</b> way to the sketch. The answers are still right.`}</p>`:''}
     <table class="sdt" style="margin-top:12px"><tr><th>Member</th><th>M near (${mu})</th><th>M far (${mu})</th></tr>
     ${sd.members.map(m=>`<tr><td>${nm(m.a,m.b)}</td><td>${Mv(m.Mab)}</td><td>${Mv(m.Mba)}</td></tr>`).join('')}</table>
     <p class="status ok" style="margin-top:8px">These match the full stiffness analysis ✓</p></div>`);
@@ -2791,6 +2875,8 @@ function renderSDView(){
   if(state.fm.showM) renderMini($('#sdM'),{restr, samples:r.elSamples, diag:'M'});
   if(state.fm.showV) renderMini($('#sdV'),{restr, samples:r.elSamples, diag:'V'});
   if(state.fm.showN&&!isBeam()) renderMini($('#sdN'),{restr, samples:r.elSamples, diag:'N'});
+  modes.forEach((md,k)=>drawSway($('#sdSw'+k),md,{EL:r.EL}));
+  decorateSteps(box);
 }
 new ResizeObserver(()=>{ if(!$('#sdView').hidden) renderSDView(); }).observe($('#sdView'));
 
@@ -3235,7 +3321,7 @@ function wsSolvable(){ const r=state.result; return !!(state.members.length && r
 function updateWsStatus(){ updateWsStatusInner(); chipFade(); }
 function updateWsStatusInner(){
   const el=$('#wsStatus'); if(!el) return;
-  if(state.page==='ws'){ const ok=wsSolvable(); $('#viewSeg').hidden=!ok; if(!ok && (state.view==='fm'||state.view==='sd'||state.view==='vw')) setView('play'); }
+  if(state.page==='ws'){ const ok=wsSolvable(); $('#viewSeg').hidden=!ok; if(!ok && (isInd(state.view)||state.view==='vw')) setView('play'); }
   if(state.page!=='ws'||state.view!=='play'){ el.hidden=true; return; }
   el.hidden=false;
   const r=state.result, det=determinacy();
@@ -3428,13 +3514,13 @@ const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
 // run fn with a temporary structure loaded, then put everything back exactly as it was
 function withStructure(def,fn){
-  const keys=['preset','kind','spans','W','H','nodes','members','runs','runOf','supports','settle','loads','result','E','I','mat','fm','cgeo','hinges','memK'];
+  const keys=['preset','kind','spans','W','H','nodes','members','runs','runOf','supports','settle','loads','result','E','I','mat','fm','cgeo','hinges','memK','msA'];
   const keep={}; keys.forEach(k=>keep[k]=state[k]);
   try{
     state.preset=def.preset; state.kind=def.kind; state.fm={...state.fm, sel:null, sig:null};
     if(def.kind==='beam') state.spans=def.spans.slice(); else { state.W=def.W; state.H=def.H; }
     if(def.preset==='custom') state.cgeo={nodes:def.nodes.map(p=>[...p]), members:def.members.map(([a,b],i)=>({a,b,id:i+1})), mid:def.members.length+1};
-    state.hinges={...(def.hinges||{})}; state.memK={};
+    state.hinges={...(def.hinges||{})}; state.memK={}; state.msA=def.msA||10;
     state.supports={...def.supports}; state.settle={}; state.loads=[]; state.runs=[]; state.E=200; state.I=8000; state.mat='steel';
     const g=genGeometry(); state.nodes=g.nodes; state.members=g.members; if(def.preset==='custom') state.kind='frame'; buildRuns();
     state.loads=def.loads.map(d=>{ const id=uid++;
@@ -3485,7 +3571,7 @@ function genProblem(struct,method,level,dtype){
       if(level==='easy'){ preset=pick(['prop','cont2']); }
       else preset=pick(['cont','ff']);
     } else {
-      preset = level==='easy' ? 'prop' : pick(['cont2','cont2fixed']);
+      preset = level==='easy' ? (method==='md'?'cont2':'prop') : pick(['cont2','cont2fixed']);
     }
     if(preset==='prop'){ spans=[rint(4,10)]; supports={0:'fixed',1:'roller'}; }
     else if(preset==='ff'){ spans=[rint(5,10)]; supports={0:'fixed',1:'fixed'}; }
@@ -3497,6 +3583,12 @@ function genProblem(struct,method,level,dtype){
     return {kind:'beam', preset, spans, supports, loads};
   }
   const W=rint(4,10), H=rint(3,6), P=rint(2,6)*5;
+  if(method==='ms') return trussProblem(level);
+  if(method==='md'){
+    if(level==='easy') return {kind:'frame', preset:'lframe', W, H, supports:{0:pick(['fixed','pin']),2:'fixed'}, loads:[Math.random()<0.6?{type:'udl',m:1,ta:0,tb:1,mag:P,mag2:P,dir:'down'}:{type:'point',m:1,t:0.5,mag:P*2,dir:'down'}]};
+    const a=pick([0,1,2]), c=pick([1,2]);
+    return {kind:'frame', preset:'custom', nodes:[[0,0],[a,H],[a+W,H],[a+W+c,0]], members:[[0,1],[1,2],[3,2]], supports:{0:'fixed',3:pick(['pin','fixed'])}, hinges:{}, loads:[{type:'udl',m:1,ta:0,tb:1,mag:P,mag2:P,dir:'down'},{type:'point',m:0,t:1,mag:P*2,dir:pick(['right','left'])}], W:0, H:0};
+  }
   if(method==='fm'){
     if(level==='easy'){
       if(Math.random()<0.5) return {kind:'frame', preset:'portalpin', W, H, supports:{0:'pin',3:'pin'}, loads:[shapedUdl(1,'down'), ...(Math.random()<0.6?[{type:'point',m:0,t:1,mag:P,dir:'right'}]:[])]};
@@ -3522,6 +3614,12 @@ function pastPaperFrame(level){
   return {kind:'frame', preset:'custom', nodes, members:[[0,1],[1,2],[3,2]], supports:{0:'fixed',3:'fixed'}, hinges:{[hinge]:true}, loads, W:0, H:0};
 }
 // describe the problem in words (display units)
+function trussProblem(level){
+  const h=pick([3,4,5]), a=rint(2,4), b=rint(2,4), hard=level==='hard';
+  const nodes=[[0,0],[a,0],[a+b,0],[a,h]], members=[[0,3],[1,3],[2,3]], supports={0:'pin',1:'pin',2:'pin'};
+  if(hard){ nodes.push([a+b,h]); members.push([3,4]); supports[4]='pin'; }
+  return {kind:'frame', preset:'custom', truss:true, msA:pick([8,10,12,15]), nodes, members, supports, hinges:{3:true}, loads:[{type:'point',m:1,t:1,mag:rint(3,12)*25,dir:pick(['left','right'])},{type:'point',m:1,t:1,mag:rint(6,20)*25,dir:'down'}], W:0, H:0};
+}
 function defGeometry(def){
   if(def.preset==='custom') return {nodes:def.nodes, members:def.members};
   if(def.kind==='beam'){ const nodes=[[0,0]]; let x=0; def.spans.forEach(L=>{ x+=L; nodes.push([x,0]); }); return {nodes, members:def.spans.map((_,i)=>[i,i+1])}; }
@@ -3539,7 +3637,7 @@ function describe(def){
       : supported<n+1 ? `An overhanging beam ${nmJ}` : `A ${n}-span continuous beam ${nmJ}`;
     lines.push(`${kindTxt}, with ${def.spans.map((L,i)=>`${names[i]} = ${q(L,'len',2)}`).join(', ')}.`);
   } else if(def.preset==='custom'){
-    lines.push(`Frame ${g.nodes.map((_,i)=>letter(i)).join('')} with members ${g.members.map((_,i)=>mname(i)).join(', ')}. Joint positions (x, y): ${g.nodes.map((p,i)=>`${letter(i)} (${fmt(uc(p[0],'len'),2)}, ${fmt(uc(p[1],'len'),2)})`).join(', ')} in ${uu('len')}.`);
+    lines.push(`${def.truss?'Truss':'Frame'} ${g.nodes.map((_,i)=>letter(i)).join('')} with members ${g.members.map((_,i)=>mname(i)).join(', ')}. Joint positions (x, y): ${g.nodes.map((p,i)=>`${letter(i)} (${fmt(uc(p[0],'len'),2)}, ${fmt(uc(p[1],'len'),2)})`).join(', ')} in ${uu('len')}.`);
   } else {
     lines.push(def.preset==='lframe'
       ? `An L-shaped frame ABC: column AB is ${q(def.H,'len',2)} tall and beam BC is ${q(def.W,'len',2)} long, joined rigidly at B.`
@@ -3547,7 +3645,7 @@ function describe(def){
   }
   lines.push('Supports: '+Object.entries(def.supports).map(([n,t])=>`${letter(+n)} is ${sname[t]||t}`).join(', ')+'.');
   const hz=Object.keys(def.hinges||{}).filter(k=>def.hinges[k]);
-  if(hz.length) lines.push(`There is an internal hinge at ${hz.map(k=>letter(+k)).join(', ')} (no moment is carried there).`);
+  if(hz.length&&!def.truss) lines.push(`There is an internal hinge at ${hz.map(k=>letter(+k)).join(', ')} (no moment is carried there).`);
   const dirW={down:'downward',up:'upward',right:'horizontal, to the right',left:'horizontal, to the left'};
   def.loads.forEach(l=>{
     const nm=mname(l.m), A=nm[0], B=nm[1];
@@ -3564,12 +3662,14 @@ function describe(def){
       else lines.push(`A point load of ${q(l.mag,'force')} (${d}) acts on ${nm}, ${q(l.t*mLen(l.m),'len',2)} from ${A}.`);
     }
   });
-  lines.push('EI is constant for every member. Ignore axial shortening.');
+  if(def.truss){ const us=state.units==='us'; lines.push(`All joints are pinned. E = ${us?'29,007.5 ksi':'200 GPa'} and A = ${us?fmt(def.msA*0.155,3)+' in²':def.msA*100+' mm²'} for every member.`); }
+  else lines.push('EI is constant for every member. Ignore axial shortening.');
   return lines;
 }
 function eiUnit(kind){ // kind: 'D' translation×EI, 'R' rotation×EI, or dims power
   return kind;
 }
+function EIofDisplay(){ return uc(curEI(),'EI'); }
 function buildQuestions(def,method){
   return withStructure(def,()=>{
     const Lf=uc(1,'len'), Ff=uc(1,'force'), Mf=uc(1,'moment'), EIu=uu('EI'), lu=uu('len'), fu=uu('force'), mu=uu('moment');
@@ -3613,6 +3713,22 @@ function buildQuestions(def,method){
         else if(state.supports[0]==='fixed'){ const re=state.result.reactions.find(r=>r.n===0); out.qs.push({label:`Moment reaction M${letter(0)}`, sub:'anticlockwise positive', unit:mu, value:uc(re.Mz,'moment'), hint:'Take moments about A for the whole beam once X₁ is known.'}); }
         else { const s=state.result.byMember[0]; const Mb=s[s.length-1].M; out.qs.push({label:`Bending moment over support B`, sub:'sagging positive, so hogging is negative', unit:mu, value:uc(Mb,'moment'), hint:'Cut the beam just left of B and take moments.'}); }
       }
+    } else if(method==='md'){
+      const D=momentDist(); if(D.error||!D.ok||!D.joints.length) return null;
+      out.intro=`Use moment distribution (${signName()}).${D.modes.length?` The frame sways, so hold it at ${letter(D.modes[0].n)} first, then correct for the sway.`:''} Use 3EI/L where the far end is a pin or roller.`;
+      D.joints.forEach(j=>j.ix.slice(0,1).forEach(i=>out.qs.push({label:`DF<sub>${D.ends[i].name}</sub>`, sub:`distribution factor at joint ${letter(j.n)}`, unit:'', value:D.ends[i].DF, tol:0.006, hint:'DF = K ÷ ΣK at the joint, with K = 4EI/L, or 3EI/L if the far end is pinned.'})));
+      D.ends.map((x,i)=>i).filter(i=>Math.abs(D.I.rows[0].v[i])>1e-6).slice(0,2).forEach(i=>out.qs.push({label:`FEM<sub>${D.ends[i].name}</sub>`, sub:'fixed-end moment from the loads', unit:mu, value:D.I.rows[0].v[i], hint:'wL²/12 or PL/8 with both ends fixed; wL²/8 or 3PL/16 if the far end is pinned.'}));
+      if(D.modes.length) out.qs.push({label:'|R|', sub:`size of the holding force at ${letter(D.modes[0].n)} (Part I)`, unit:fu, value:Math.abs(D.Rk[0]), abs:true, hint:'Distribute with the sway held, find each column\'s base force, then ΣFx = 0 for the whole frame.'});
+      const seen=new Set(); D.ends.forEach((x,i)=>{ if(x.rN||seen.has(x.m)||out.qs.length>7) return; seen.add(x.m); out.qs.push({label:`M<sub>${x.name}</sub>`, sub:`final end moment, ${signName()}`, unit:mu, value:D.M[i], hint:D.modes.length?'M = M_I + c·M_II, with c = −R/R′.':'Add up the column in your table.'}); });
+      out.meta.view='md';
+    } else if(method==='ms'){
+      const G=stiffModel(); if(G.error||!G.nf) return null; const n=G.nf, tr=G.truss, fr=G.dofs.slice(0,n), nm=o=>`${letter(o.n)} ${['sideways','up/down','rotation'][o.d]}`, su=(a,b)=>{ const k=(fr[a].d===2)+(fr[b].d===2); return k===0?`${fu}/${lu}`:k===1?fu:mu; };
+      out.intro=`Use matrix stiffness. Number the free movements first: ${fr.map((o,i)=>`${i+1} = ${nm(o)}`).join(', ')}. Up, right and anticlockwise are positive.${tr?'':` EI = ${Math.round(EIofDisplay()).toLocaleString()} ${EIu}.`}`;
+      for(let i=0;i<Math.min(n,2);i++) for(let j=i;j<Math.min(n,2);j++) out.qs.push({label:`S<sub>${i+1}${j+1}</sub>`, sub:`structure stiffness, row ${i+1} column ${j+1}`, unit:su(i,j), value:G.S[i][j], hint:tr?'Add (EA/L)c², cs or s² from every member that meets at the free joint.':'Add 4EI/L from each member at that joint; off the diagonal use 2EI/L of the member between the two joints.'});
+      fr.slice(0,3).forEach((o,i)=>out.qs.push({label:`d<sub>${i+1}</sub>`, sub:nm(o), unit:o.d===2?'mrad':(state.units==='us'?'in':'mm'), value:G.d[i]*(o.d===2?1000:state.units==='us'?12:1000), tol:0.01, hint:'Solve [S]{d} = {P} − {P_f}.'}));
+      if(tr) G.mem.forEach(m=>out.qs.push({label:`Force in ${m.name}`, sub:'tension positive', unit:fu, value:m.Q[1], hint:'(EA/L)[c(u_end − u_begin) + s(v_end − v_begin)]'}));
+      else G.reac.filter(o=>o.d===1).slice(0,3).forEach(o=>out.qs.push({label:redHTML(o), sub:'reaction, up positive', unit:fu, value:o.v, hint:'{Q} = [k]{u} + {Q_f} for each member, then add them at the support.'}));
+      out.meta.view='ms';
     } else {
       const sd=slopeDeflection(), kin=kinematic(), EI=uc(sd.EI,'EI');
       const nm=(a,b)=>letter(a)+letter(b);
@@ -3648,6 +3764,10 @@ const ICONS={
   beam:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M6 14h52" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M10 15l-5 8h10z M32 15l-5 8h10z M54 15l-5 8h10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 6v6M22 6v6M30 6v6M38 6v6M46 6v6" stroke="currentColor" stroke-width="1.4" opacity=".55"/></svg>',
   frame:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M10 29l4-21h32l6 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="46" cy="8" r="2.8" fill="var(--panel)" stroke="currentColor" stroke-width="1.8"/><path d="M6 30h9M47 30h9" stroke="currentColor" stroke-width="2"/></svg>',
   fm:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M6 12h52" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M32 30V16" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 3"/><path d="M32 14l-4 6h8z" fill="currentColor"/><text x="38" y="29" font-size="11" font-weight="700" fill="currentColor" font-family="Barlow, sans-serif">X₁</text></svg>',
+  md:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M6 16h52" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M27 7a10 10 0 1 0 10 0" fill="none" stroke="var(--load)" stroke-width="2.2"/><path d="M33 7l6-3v6z" fill="var(--load)"/><path d="M42 25h12m-3-3l3 3-3 3M22 25H10m3-3l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  mf:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M13 4H8v24h5M45 4h5v24h-5" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="29" y="21" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" font-family="Barlow, sans-serif">F</text></svg>',
+  ms:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M13 4H8v24h5M51 4h5v24h-5" fill="none" stroke="currentColor" stroke-width="2.4"/><g fill="currentColor"><circle cx="20" cy="10" r="2.6"/><circle cx="32" cy="10" r="2.6"/><circle cx="32" cy="22" r="2.6"/><circle cx="44" cy="22" r="2.6"/></g><g fill="currentColor" opacity=".35"><circle cx="44" cy="10" r="2.6"/><circle cx="20" cy="22" r="2.6"/></g></svg>',
+  truss:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M8 28L32 6l24 22M32 6v22" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="32" cy="6" r="3" fill="var(--panel)" stroke="currentColor" stroke-width="2"/></svg>',
   sd:'<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M6 10h52" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity=".6"/><path d="M6 10q26 22 52 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 11l14 8" stroke="var(--load)" stroke-width="2"/><text x="24" y="16" font-size="11" font-weight="700" fill="var(--load)" font-family="Barlow, sans-serif">θ</text></svg>'
 };
 function renderPractice(){
@@ -3663,16 +3783,16 @@ function renderPractice(){
       <div class="prhead"><div><h2>Practice</h2><p>Get a fresh exam-style problem, work it out on paper, then check your answers.</p></div>
         <div class="scorepill" id="prScore">${p.tried?`<b>${p.correct}</b> / ${p.tried} right this session`:'No answers checked yet'}</div></div>
       <div class="choices">
-        <div class="cgroup"><span class="gl">Type</span><div class="ccards">${tcard('det','Determinate','solve with equilibrium')}${tcard('ind','Indeterminate','force method or slope-deflection')}</div></div>
-        <div class="cgroup"><span class="gl">Structure</span><div class="ccards">${card('struct','beam','Beam',p.dtype==='det'?'simply supported, cantilevers, overhangs':'propped, fixed & continuous')}${card('struct','frame','Frame',p.dtype==='det'?(p.level==='hard'?'three-hinged, past-paper style':'L-frames & portals'):p.method==='sd'?'past-paper style, with hinges':'portals & L-frames')}</div></div>
-        <div class="cgroup methodgrp" ${p.dtype==='det'?'hidden':''}><span class="gl">Method</span><div class="ccards">${card('method','fm','Force method','redundants & compatibility')}${card('method','sd','Slope-deflection','rotations & end moments')}</div></div>
+        <div class="cgroup"><span class="gl">Type</span><div class="ccards">${tcard('det','Determinate','solve with equilibrium')}${tcard('ind','Indeterminate','force, slope-deflection, moment distribution, stiffness')}</div></div>
+        <div class="cgroup"><span class="gl">Structure</span><div class="ccards">${card('struct','beam','Beam',p.dtype==='det'?'simply supported, cantilevers, overhangs':'propped, fixed & continuous')}${p.dtype!=='det'&&p.method==='ms'?card('struct','frame','Truss','pinned joints').replace(ICONS.frame,ICONS.truss):card('struct','frame','Frame',p.dtype==='det'?(p.level==='hard'?'three-hinged, past-paper style':'L-frames & portals'):p.method==='sd'?'past-paper style, with hinges':p.method==='md'?'L-frames & frames that sway':'portals & L-frames')}</div></div>
+        <div class="cgroup methodgrp" ${p.dtype==='det'?'hidden':''}><span class="gl">Method</span><div class="ccards">${card('method','fm','Force method','redundants & compatibility')}${card('method','sd','Slope-deflection','rotations & end moments')}${card('method','md','Moment distribution','DF, FEM & end moments')}${card('method','ms','Matrix stiffness','[S], {d} & forces')}</div></div>
         <div class="cgroup"><span class="gl">Difficulty</span><div class="seg lvl" role="group" aria-label="Difficulty">${[['easy','Easier'],['hard','Harder']].map(([v,t])=>`<button data-pr-level="${v}" aria-pressed="${p.level===v}">${t}</button>`).join('')}</div>
           <button class="btn primary big" id="prNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New problem</button></div>
       </div>
     </section>
     <div class="prgrid fadein">
       <section class="card prob">
-        <div class="tags">${tag(def.kind==='beam'?'Beam':'Frame')}${tag(p.prob.method==='eq'?'Determinate':p.prob.method==='fm'?'Force method':'Slope-deflection')}${tag(p.level==='easy'?'Easier':'Harder')}</div>
+        <div class="tags">${tag(def.kind==='beam'?'Beam':def.truss?'Truss':'Frame')}${tag(p.prob.method==='eq'?'Determinate':({fm:'Force method',md:'Moment distribution',ms:'Matrix stiffness'}[p.prob.method]||'Slope-deflection'))}${tag(p.level==='easy'?'Easier':'Harder')}</div>
         <canvas class="mini" id="prFig" style="height:330px"></canvas>
         <ul class="given">${statement.map(s=>`<li>${s}</li>`).join('')}</ul>
         <div class="task">${Q.intro}</div>
@@ -3715,7 +3835,7 @@ function checkAnswers(){
     const qq=p.prob.Q.qs[+row.dataset.i], v=parseFloat(row.querySelector('input').value);
     row.classList.remove('ok','bad'); const mk=row.querySelector('.mark'); mk.textContent='';
     if(!isFinite(v)) return; answered++;
-    const target=qq.value, ok=Math.abs(v-target)<=Math.max(0.02*Math.abs(target),0.05);
+    const target=qq.value, ok=Math.abs(v-target)<=Math.max(0.02*Math.abs(target),qq.tol??0.05);
     row.classList.add(ok?'ok':'bad'); mk.textContent=ok?'✓':'✗'; mk.setAttribute('aria-label',ok?'correct':'not quite');
     if(ok) right++;
   });
@@ -3734,7 +3854,7 @@ function openInSolver(){
   renderSize(); renderSupports(); renderLoads(); renderMaterial(); renderProbe();
   recompute(); commitHistory();
   if(pr.method==='fm' && pr.Q.meta.sel) state.fm.sel=pr.Q.meta.sel.slice();
-  setView(pr.method==='fm'?'fm':pr.method==='sd'?'sd':'play');
+  setView(isInd(pr.method)?pr.method:'play');
   toast('Problem opened in the Workshop');
 }
 function openPracticeShared(code){
@@ -3746,6 +3866,10 @@ function openPracticeShared(code){
 /* ---------- what's new feed ---------- */
 // newest first; items older than a week drop off the main feed
 const UPDATES=[
+  {d:'2026-12-30', tag:'new', t:'Moment distribution', p:'DF, fixed-end moments and the full Dist and C.O. table. Frames that sway are solved in two parts, with R, R′ and the scaling worked out.'},
+  {d:'2026-12-30', tag:'new', t:'Matrix stiffness and matrix flexibility', p:'Every matrix written out with its code numbers, for beams, frames and trusses. There is a new Truss structure to try.'},
+  {d:'2026-12-30', tag:'new', t:'Sway diagrams', p:'Slope-deflection and moment distribution now draw the frame swaying, with each joint\'s movement and every ψ. The direction follows the horizontal load, or is assumed if there is none.'},
+  {d:'2026-12-30', tag:'improved', t:'Cleaner Solve page', p:'Steps read down one column with a step bar on top. Turn on One at a time to go through them with Next and Back.'},
   {d:'2026-10-14', tag:'improved', t:'Fixed-end moments with table formulas', p:'Slope-deflection step 2 now writes each fixed-end moment with its Hibbeler table formula and the numbers plugged in, like (FEM)′BA = 3PL/16 = 3(120)(6)/16 = 135, including the pinned–fixed cases.'},
   {d:'2026-10-14', tag:'new', t:'Modified equation at pin and roller ends', p:'Slope-deflection now drops the rotation at a pin or roller at the end of a member and uses M = (3EI/L)(θ − ψ) + FEM′, so you solve for the same θ\'s as a hand solution. Switch it off in step 1 to see the long way.'},
   {d:'2026-10-14', tag:'improved', t:'Point loads stay on their member', p:'Each point load or couple now sits on a chosen member: pick it under On member, set the distance along it, or use the At / Midpoint buttons. Dragging keeps it on that member.'},
@@ -4030,7 +4154,7 @@ function exactAt(res,l){
 }
 function dwCompute(){
   const r=state.result; if(!r||r.unstable) return {err:'The structure is unstable. Add or change a support first.'};
-  const det=determinacy(); if(det.n>0) return {err:'This structure is indeterminate. Use the force method or slope-deflection instead.'};
+  const det=determinacy(); if(det.n>0) return {err:'This structure is indeterminate. Use one of the indeterminate methods instead.'};
   const key=state.preset+'|'+state.nodes.length+'|'+state.members.length;
   if(state.dw.key!==key){ state.dw.key=key; state.dw.loc=dwDefaultLoc();
     // start with whichever way that point actually moves the most
@@ -4126,7 +4250,8 @@ function renderVW(){
   if(state.fm.showV){ renderMini($('#dwRealV'),{restr, samples:real.elSamples, diag:'V'}); renderMini($('#dwVirtV'),{restr, samples:virt.elSamples, diag:'V'}); }
 }
 new ResizeObserver(()=>{ const b=$('#vwView'); if(b&&!b.hidden) renderVW(); }).observe($('#vwView'));
-function solveTarget(){ return detSolvable()?detTarget():(state.solveMethod||'fm'); }
+function solveTarget(){ return detSolvable()?detTarget():indTarget(); }
+function indTarget(){ return isTruss()?'ms':(state.solveMethod||'fm'); }
 function detSolvable(){ const r=state.result; return !!(state.members.length && r && !r.unstable && determinacy().n<=0); }
 
 function updateSolveFab(){
@@ -4139,6 +4264,7 @@ function updateSolveFab(){
 $('#solveFab').onclick=()=>setView(solveTarget());
 
 /* ======================= export: preview + PDF ======================= */
+const MXNAME={md:'Moment distribution',mf:'Matrix flexibility method',ms:'Matrix stiffness method'};
 const XP={title:'', sec:{problem:true, fbd:true, method:true, cuts:true, diagrams:true, summary:true}, method:'fm-vw', dwOn:true};
 let xpTimer=0;
 function xpOpen(){
@@ -4147,7 +4273,8 @@ function xpOpen(){
   const p=PRESETS.find(x=>x.id===state.preset);
   XP.title = state.design&&state.page==='ws' ? state.design.name : (p?p.name:'My structure');
   const det=determinacy();
-  if(det.n>0 && !['fm-vw','fm-tab','sd'].includes(XP.method)) XP.method='fm-vw';
+  if(det.n>0 && !['fm-vw','fm-tab','sd',...MX_VIEWS].includes(XP.method)) XP.method='fm-vw';
+  if(det.n>0 && isTruss()) XP.method='ms'; else if(det.n>0 && state.view!=='fm' && isInd(state.view)) XP.method=state.view;
   if(det.n>0 && XP.method==='fm-tab' && !isBeam()) XP.method='fm-vw';
   if(det.n<=0) XP.dwOn = state.detMethod==='vw';
   $('#xp').hidden=false; document.body.classList.add('xp-open');
@@ -4163,7 +4290,7 @@ function xpRenderSide(){
     ${ind?`<div class="xgrp"><span class="xlbl">Solve with</span>
       <label class="xrad"><input type="radio" name="xpm" value="fm-vw" ${XP.method==='fm-vw'?'checked':''}> Force method: virtual work</label>
       ${isBeam()?`<label class="xrad"><input type="radio" name="xpm" value="fm-tab" ${XP.method==='fm-tab'?'checked':''}> Force method: deflection tables</label>`:''}
-      <label class="xrad"><input type="radio" name="xpm" value="sd" ${XP.method==='sd'?'checked':''}> Slope-deflection</label></div>`
+      <label class="xrad"><input type="radio" name="xpm" value="sd" ${XP.method==='sd'?'checked':''}> Slope-deflection</label>${[['md','Moment distribution'],['mf','Matrix flexibility'],['ms','Matrix stiffness']].map(([v,t])=>`<label class="xrad"><input type="radio" name="xpm" value="${v}" ${XP.method===v?'checked':''}> ${t}</label>`).join('')}</div>`
     :`<div class="xgrp"><span class="xlbl">Solve with</span>
       <label class="xrad"><input type="radio" name="xpd" value="st" ${XP.dwOn?'':'checked'}> Statics (reactions by equilibrium)</label>
       <label class="xrad"><input type="radio" name="xpd" value="vw" ${XP.dwOn?'checked':''}> Statics + virtual work (deflection)</label>
@@ -4203,20 +4330,20 @@ function figure(cls,h,draw){
 }
 // render one of the Solve pages and turn it into static, printable HTML
 function capture(view, prep){
-  const box=$({fm:'#fmView',sd:'#sdView',vw:'#vwView'}[view]);
+  const box=$({fm:'#fmView',sd:'#sdView',vw:'#vwView'}[view]||'#mxView');
   const keep={view:state.view, hidden:box.hidden, sm:state.fm.showM, sv:state.fm.showV, sn:state.fm.showN, dm:state.fm.dm};
   try{
     if(prep) prep();
     state.view=view; state.fm.showM=false; state.fm.showV=false; state.fm.showN=false;
     box.hidden=false; box.style.width='840px';
-    if(view==='fm') renderFM(); else if(view==='sd') renderSDView(); else renderVW();
+    if(view==='fm') renderFM(); else if(view==='sd') renderSDView(); else if(isMx(view)) renderMX(); else renderVW();
     const clone=box.cloneNode(true), src=box.querySelectorAll('canvas'), dst=clone.querySelectorAll('canvas');
     dst.forEach((c,i)=>{ const img=document.createElement('img'); img.className='xfig'; try{ img.src=src[i].toDataURL('image/png'); }catch(e){} c.replaceWith(img); });
-    clone.querySelectorAll('.solvehead, .ccards, button, select, input, .chips, .dwpick, .eibar, .fmtoolbar').forEach(e=>e.remove());
+    clone.querySelectorAll('.solvehead, .stepbar, .stepfoot, .mset, .ccards, button, select, input, .chips, .dwpick, .eibar, .fmtoolbar').forEach(e=>e.remove());
     clone.querySelectorAll('details').forEach(d=>{ const div=document.createElement('div'); div.className='xwork'; const s=d.querySelector('summary'); if(s){ const h=document.createElement('h5'); h.innerHTML=s.innerHTML; s.replaceWith(h); } div.innerHTML=d.innerHTML; d.replaceWith(div); });
     clone.querySelectorAll('.card').forEach(c=>{ const t=(c.querySelector('h3')||{}).textContent||''; if(/Final result/i.test(t)){ c.querySelectorAll('img, h4.sub').forEach(e=>e.remove()); } });
     clone.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-    clone.querySelectorAll('p').forEach(e=>{ if(/toolbar|in the toolbar|Pick a method/i.test(e.textContent)) e.remove(); });
+    clone.querySelectorAll('p').forEach(e=>{ if(/toolbar|in the toolbar|Pick a method|Tap a chip/i.test(e.textContent)) e.remove(); });
     if(view==='vw'){ const what={v:'vertical deflection',h:'horizontal deflection',r:'rotation'}[state.dw.q]; clone.querySelectorAll('.card h3').forEach(h=>{ if(/What do you want to find/.test(h.textContent)){ const card=h.closest('.card'); card.innerHTML=`<h3>Find the ${what} at ${locName(state.dw.loc)}</h3><p>Use virtual work: Δ = ∫ M·m / EI dx, where M comes from the real loads and m from a ${state.dw.q==='r'?'unit moment':'unit load'} at that point.</p>`; } }); }
     clone.querySelectorAll('.dmcard h3').forEach(h=>{ h.textContent = /tables/i.test(h.parentElement.textContent)&&state.fm.dm==='tables' ? 'Finding Δ and δ with deflection tables' : 'Segments and cuts for virtual work'; });
     let out=clone.innerHTML; if(view==='fm'&&state.fm.dm==='tables') out=out.replace(/By virtual work, [^<]*?dx\./g,'Find it from deflection tables (working below).');
@@ -4292,7 +4419,7 @@ function eqSection(){
   const unk=sups.reduce((s,n)=>s+R[n].length,0), neq=3+det.c;
   return det.n<=0
     ? `${sepFigs}${eqTable(rows)}<p class="xcap">Solving equations ${RN.slice(0,k).join(', ')}:</p>${eqTable(vals)}`
-    : `${eqTable(rows)}<p>That is ${unk} unknown reactions but only ${neq} independent equation${neq>1?'s':''}, so equilibrium alone cannot find them: the structure is indeterminate to degree <b>${det.n}</b>. The ${XP.method==='sd'?'slope-deflection method':'force method'} below supplies the missing equation${det.n>1?'s':''}; the reactions are listed in the summary at the end.</p>`;
+    : `${eqTable(rows)}<p>That is ${unk} unknown reactions but only ${neq} independent equation${neq>1?'s':''}, so equilibrium alone cannot find them: the structure is indeterminate to degree <b>${det.n}</b>. The ${XP.method==='sd'?'slope-deflection method':isMx(XP.method)?MXNAME[XP.method].toLowerCase():'force method'} below supplies the missing equation${det.n>1?'s':''}; the reactions are listed in the summary at the end.</p>`;
 }
 
 /* ---------- free body of each cut ---------- */
@@ -4468,7 +4595,7 @@ function xpBuild(){
   let n=0; const sec=(title,body)=>`<section class="xsec"><h2>${++n}. &nbsp;${title}</h2>${body}</section>`;
   const html=withLight(()=>{
     const kind=isBeam()?'BEAM':'FRAME';
-    const meth = ind ? (XP.method==='sd'?'Slope-deflection method':XP.method==='fm-tab'?'Force method (deflection tables)':'Force method (virtual work)') : (XP.dwOn?'Equilibrium and virtual work':'Equilibrium');
+    const meth = ind ? (XP.method==='sd'?'Slope-deflection method':isMx(XP.method)?MXNAME[XP.method]:XP.method==='fm-tab'?'Force method (deflection tables)':'Force method (virtual work)') : (XP.dwOn?'Equilibrium and virtual work':'Equilibrium');
     let h=`<div class="xtitlebox"><div class="xtitle">${XP.title||'Solution'}</div><div class="xkind">${kind}</div><div class="xby">${meth} · step-by-step solution · ${date}</div></div>
       <p class="xunits">Working units: &nbsp;${it('L')} [${uu('len')}] &nbsp; ${it('F')} [${uu('force')}] &nbsp; ${it('M')} [${uu('moment')}] &nbsp; ${it('q')} [${uu('dist')}] &nbsp; ${it('δ')} [${uu('defl')}] &nbsp; ${it('EI')} [${uu('EI')}] &nbsp;·&nbsp; EI = ${Math.round(uc(curEI(),'EI')).toLocaleString()} ${uu('EI')}${eiVaries()?' (reference; members: '+eiSummary()+')':''} &nbsp;·&nbsp; moments ${state.ccw?'anticlockwise':'clockwise'} positive</p>`;
     if(S.problem){
@@ -4494,6 +4621,7 @@ function xpBuild(){
     if(S.method){
       if(ind){
         if(XP.method==='sd') h+=sec('Slope-deflection method', capture('sd'));
+        else if(isMx(XP.method)) h+=sec(MXNAME[XP.method], capture(XP.method));
         else h+=sec(`Force method (${XP.method==='fm-tab'?'deflection tables':'virtual work'})`, capture('fm',()=>{ state.fm.dm = XP.method==='fm-tab'?'tables':'vw'; }));
       } else if(XP.dwOn){
         h+=sec('Deflection by virtual work', capture('vw'));
@@ -4599,7 +4727,7 @@ const HOME_ART=`<svg class="hart" viewBox="0 0 480 220" aria-hidden="true">
 </svg>`;
 const HCARDS=[
   {p:'det', t:'Determinate', d:'Beams and frames you can solve with equilibrium alone. Drag loads, change supports and watch the reactions, moments and deflections update.', art:'<svg viewBox="0 0 200 70"><path d="M20 30h160" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 32l-10 15h20zM180 32l-10 15h20z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M100 4v22" stroke="var(--load)" stroke-width="3"/><path d="M94 22l6 8 6-8z" fill="var(--load)"/><path d="M20 30 Q100 62 180 30" fill="none" stroke="var(--deform)" stroke-width="3"/></svg>'},
-  {p:'ind', t:'Indeterminate', d:'Continuous beams and portal frames. Solve them step by step with the force method or slope-deflection, and see every diagram.', art:'<svg viewBox="0 0 200 70"><path d="M15 30h170" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M15 32l-9 14h18zM72 32l-9 14h18zM128 32l-9 14h18zM185 32l-9 14h18z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 30 Q43 52 72 30 Q100 12 128 30 Q156 52 185 30" fill="none" stroke="var(--deform)" stroke-width="3"/></svg>'},
+  {p:'ind', t:'Indeterminate', d:'Continuous beams, frames and trusses. Solve them step by step with five methods, from the force method to matrix stiffness.', art:'<svg viewBox="0 0 200 70"><path d="M15 30h170" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M15 32l-9 14h18zM72 32l-9 14h18zM128 32l-9 14h18zM185 32l-9 14h18z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 30 Q43 52 72 30 Q100 12 128 30 Q156 52 185 30" fill="none" stroke="var(--deform)" stroke-width="3"/></svg>'},
   {p:'ws', t:'Workshop', d:'Build your own beam or frame: draw members, add supports, hinges and loads, then solve it. Save and share your designs.', pc:true, art:'<svg viewBox="0 0 200 70"><path d="M50 62l10-46h80l12 46" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="140" cy="16" r="5" fill="var(--panel)" stroke="currentColor" stroke-width="2.5"/><path d="M40 64h20M142 64h20" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="16" r="4" fill="var(--deform)"/><path d="M60 16l30-10" stroke="var(--deform)" stroke-width="2" stroke-dasharray="4 3"/></svg>'},
   {p:'pr', t:'Practice', d:'Fresh exam-style problems every time, including past-paper style frames. Enter your answers and check them instantly.', pc:true, art:'<svg viewBox="0 0 200 70"><rect x="40" y="8" width="120" height="54" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M56 26h50M56 40h70" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".6"/><circle cx="138" cy="44" r="10" fill="var(--shear)"/><path d="M133 44l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>'},
 ];
@@ -4609,7 +4737,7 @@ function renderHome(){
   box.innerHTML=`<div class="hwrap">
     <section class="hero"><div class="hcontent">
       <h2>Learn structures by playing with them</h2>
-      <p>Drag loads, change supports and watch beams and frames bend in real time. Then work through the force method or slope-deflection step by step, or test yourself in Practice.</p>
+      <p>Drag loads, change supports and watch beams and frames bend in real time. Then work through any method step by step, from the force method to matrix stiffness, or test yourself in Practice.</p>
       <div class="hbtns"><button class="btn primary" data-go="det">Start exploring</button><button class="btn" id="hTour">${toured?'Take the tour again':'Take the 1-minute tour'}</button></div>
     </div>${HOME_ART}</section>
     <div class="hgrid">${HCARDS.map((c,i)=>`<button class="hcard" data-go="${c.p}" style="animation-delay:${i*60}ms">${c.art}<b>${c.t}</b><p>${c.d}</p>${c.pc&&isMobile()?'<span class="pc">Best on a computer</span>':''}<span class="go">Open ${c.t} →</span></button>`).join('')}</div>
@@ -4632,7 +4760,7 @@ const TOUR=[
   {sel:'#badge', t:'Determinate or not?', p:'This shows whether the structure is determinate, and if not, its degree of indeterminacy.'},
   {sel:'#wrap', t:'Play with it', p:'Drag the red loads, click a joint to change its support, scroll to zoom and drag empty space to move around. Click the structure to check the forces at any point.'},
   {sel:'#diag', t:'Diagrams', p:'Overlay the bending moment, shear force or axial force diagram on the structure.'},
-  {sel:'#solveFab', t:'Solve it step by step', p:'Open Solve to work through the force method (with virtual work or deflection tables) or slope-deflection, with every diagram and equation.'},
+  {sel:'#solveFab', t:'Solve it step by step', p:'Open Solve to work through the force method, slope-deflection, moment distribution, matrix flexibility or matrix stiffness, with every diagram and equation.'},
   {sel:'.tabs', t:'Edit, check, results', p:'Change loads, supports, sizes and EI under Edit. Check a point gives exact values anywhere, and Results lists the reactions.'},
   {sel:'#editGrp', t:'Undo, reset, share', p:'Undo and redo your changes, reset the structure, or copy a link to share exactly what you built.'},
   {sel:'#newsBtn', t:"What's new", p:'New features and fixes appear here. A red dot means something new.'},
@@ -4752,7 +4880,7 @@ function renderMini(canvas,opt){
       } else { const [x,y]=toS(...p); drawSupport(typeFromDofs(d),x,y,n); }
     });
     state.nodes.forEach((p,n)=>{ const [x,y]=toS(...p); if(isHingeNode(n)){ ctx.beginPath(); ctx.arc(x,y,5.5,0,Math.PI*2); ctx.fillStyle=C.paper; ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.stroke(); } else { ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fillStyle=C.ink; ctx.fill(); }
-      const [ax,ay]=memberAway(n), L=Math.hypot(ax,ay)||1; label(letter(n), x+(ax/L)*16-(opt.restr&&opt.restr[n]&&opt.restr[n].length?10:0), y-(ay/L)*16-(opt.restr&&opt.restr[n]&&opt.restr[n].length?8:0), C.muted,'center',12,700); });
+      const [ax,ay]=memberAway(n), L=Math.hypot(ax,ay)||1; if(!opt.noLetters) label(letter(n), x+(ax/L)*16-(opt.restr&&opt.restr[n]&&opt.restr[n].length?10:0), y-(ay/L)*16-(opt.restr&&opt.restr[n]&&opt.restr[n].length?8:0), C.muted,'center',12,700); });
     // loads
     if(opt.EL){
       let wmax=0; opt.EL.forEach(l=>{ if(l.type==='udl') wmax=Math.max(wmax,l.wa,l.wb); });
@@ -4842,7 +4970,7 @@ function renderMini(canvas,opt){
       setFont(12,700); const tw=ctx.measureText(txt).width;
       const src=state.loads.find(x=>x.id===l.id);
       pillQ.push({t:txt, x:px-ds[0]*(34+tw/2), y:py-ds[1]*38, c:src?loadColor(src):C.load}); }); }
-    if(opt.after) opt.after(w,h);
+    if(opt.after) opt.after(w,h,D);
     pillQ.forEach(P=>pill(P.t, clamp(P.x,50,w-50), clamp(P.y,14,h-14), P.c, 12));
     labels.forEach(L=>pill(L.t,L.x,L.y,L.col,11.5));
   });
@@ -4851,10 +4979,10 @@ function renderMini(canvas,opt){
 /* ---------- pages ---------- */
 const INTRO={
   det:`<p><b>Statically determinate</b> structures can be solved with equilibrium alone: ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0 and ΣM = 0 give every reaction. So the reactions and bending moments don't depend on the material or the section, and a support that settles only tilts the structure without bending it. Try changing E or I, or settling a support, and watch the reactions stay the same.</p>`,
-  ws:`<p><b>Workshop</b>: build any beam or frame. Pick <b>Member</b> and click points to draw, <b>Support</b> to add supports, <b>Hinge</b> for internal hinges, then add loads in the panel. Switch to Force method or Slope-deflection to solve it.</p>`,
+  ws:`<p><b>Workshop</b>: build any beam or frame. Pick <b>Member</b> and click points to draw, <b>Support</b> to add supports, <b>Hinge</b> for internal hinges, then add loads in the panel. Press Solve to work through it. For a truss, put a hinge at every joint and keep the loads on the joints.</p>`,
   il:`<p><b>Influence lines</b> show how one quantity (a reaction, or the shear or moment at a section) changes as a single unit load rolls across the beam. For a determinate beam they're made of straight lines; for an indeterminate beam they're curves. Pick a quantity on the right and drag the load.</p>`,
   pr:`<p><b>Practice</b> generates a fresh problem every time. Work it out, enter your answers, and check them.</p>`,
-  ind:`<p><b>Statically indeterminate</b> structures have more unknown reactions than equilibrium equations, so you also need <b>compatibility</b>: how the structure deflects. That's why stiffness and support settlement change the forces here. Switch to the <b>Force method</b> or <b>Slope-deflection</b> view to work through either method step by step.</p>`
+  ind:`<p><b>Statically indeterminate</b> structures have more unknown reactions than equilibrium equations, so you also need <b>compatibility</b>: how the structure deflects. That's why stiffness and support settlement change the forces here. Press <b>Solve step by step</b> to work through the force method, slope-deflection, moment distribution, matrix flexibility or matrix stiffness.</p>`
 };
 function updateIntro(){
   const det=determinacy(), r=state.result, unstable=r&&r.unstable;
@@ -4904,26 +5032,27 @@ function resetViewState(){
 function setView(v){
   state.view=v;
   $('#buildGrp').hidden=!(state.page==='ws'&&v==='play'); ws.start=null; updateWsStatus();
-  if(v==='fm'||v==='sd') state.solveMethod=v;
-  document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='solve'?(v==='fm'||v==='sd'||v==='vw'):b.dataset.v===v)?'true':'false'));
-  const fm=v==='fm', sdv=v==='sd', vwv=v==='vw', stv=v==='st', other=fm||sdv||vwv||stv;
+  if(isInd(v)&&!isTruss()) state.solveMethod=v;
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='solve'?(isInd(v)||v==='vw'):b.dataset.v===v)?'true':'false'));
+  const fm=v==='fm', sdv=v==='sd', vwv=v==='vw', stv=v==='st', mxv=isMx(v), other=fm||sdv||vwv||stv||mxv;
   document.body.classList.toggle('in-solve',other);
-  $('#wrap').hidden=other; $('#fmView').hidden=!fm; $('#sdView').hidden=!sdv; $('#vwView').hidden=!vwv; $('#stView').hidden=!stv;
+  $('#wrap').hidden=other; $('#fmView').hidden=!fm; $('#sdView').hidden=!sdv; $('#vwView').hidden=!vwv; $('#mxView').hidden=!mxv; $('#stView').hidden=!stv;
   ['#diag','#fit','#dims','#wobble','#bent'].forEach(s=>$(s).hidden=other);
   $('#exag').closest('.tool').hidden=other;
-  $('#fmM').hidden=!other; $('#fmV').hidden=!other; $('#fmN').hidden=!(fm||sdv)||isBeam();
+  $('#fmM').hidden=!other; $('#fmV').hidden=!other; $('#fmN').hidden=!(fm||sdv||mxv)||isBeam();
   $('#sideWrap').hidden = other ? !state.fm.showM : state.diagram!=='M';
   updateSolveFab();
-  if(fm) renderFM(); else if(sdv) renderSDView(); else if(vwv) renderVW(); else if(stv) renderST(); else resize();
+  if(fm) renderFM(); else if(sdv) renderSDView(); else if(mxv) renderMX(); else if(vwv) renderVW(); else if(stv) renderST(); else resize();
 }
-document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.v==='solve'?(detSolvable()?detTarget():(state.solveMethod||'fm')):b.dataset.v));
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.v==='solve'?(detSolvable()?detTarget():indTarget()):b.dataset.v));
 function solveHead(){
   const m=state.view;
   const c=(v,t,s)=>`<button class="ccard" data-solve="${v}" aria-pressed="${m===v}"><span class="ci">${ICONS[v]}</span><span class="ct"><b>${t}</b><small>${s}</small></span></button>`;
   const settled=Object.keys(state.settle).some(n=>state.settle[n]&&state.supports[n]);
   const eiBox=`<div class="eibar ${settled?'warn':''}"><b>EI used:</b><span class="num"><input class="eiSolve" aria-label="EI used in this solution" type="number" inputmode="decimal" step="any" min="1" value="${showNum(uc(curEI(),'EI'),0)}"><span>${uu('EI')}</span></span>
     <span class="eimsg">${eiVaries()?'Reference EI. Members differ: '+eiSummary()+'.':settled?'⚠ A support settles, so the answers depend on EI. Make sure this matches the EI in your question.':'Moments from loads don\'t depend on EI; it only changes deflections and settlement effects.'}</span></div>`;
-  return `<div class="solvehead"><h3>Solve this structure</h3><div class="ccards">${c('fm','Force method','redundants & compatibility')}${c('sd','Slope-deflection','rotations & end moments')}</div><p>Pick a method. Each one walks through every step, and both give the same final answer.</p>${eiBox}</div>`;
+  const truss=isTruss(), Ms=truss?[['ms','Matrix stiffness','joint movements & [S]']]:[['fm','Force method','redundants & compatibility'],['sd','Slope-deflection','rotations & end moments'],['md','Moment distribution','balance & carry over'],['mf','Matrix flexibility','force method, [F]{X}'],['ms','Matrix stiffness','joint movements & [S]']];
+  return `<div class="solvehead"><h3>Solve this structure</h3><div class="ccards">${Ms.map(x=>c(...x)).join('')}</div>${truss?'<p>This is a truss: pinned joints, loads only on the joints. Its members carry axial force only, so it is solved by matrix stiffness.</p>':eiBox}</div>`;
 }
 function wireSolveHead(box){
   box.querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>setView(b.dataset.solve));
@@ -4931,16 +5060,16 @@ function wireSolveHead(box){
   ei.onchange=()=>{ const v=parseFloat(ei.value); if(!(v>0)) return; setEI(v/uc(1,'EI')); commitHistory(); renderMaterial(); recompute(); toast(`EI set to ${Math.round(v).toLocaleString()} ${uu('EI')}`); };
   ei.onkeydown=e=>{ if(e.key==='Enter') ei.blur(); };
 }
-$('#fmM').onclick=e=>{ state.fm.showM=!state.fm.showM; e.currentTarget.setAttribute('aria-pressed',state.fm.showM); $('#sideWrap').hidden=!state.fm.showM; if(state.view==='sd') renderSDView(); else if(state.view==='vw') renderVW(); else if(state.view==='st') renderST(); else renderFM(); };
-$('#fmN').onclick=e=>{ state.fm.showN=!state.fm.showN; e.currentTarget.setAttribute('aria-pressed',state.fm.showN); if(state.view==='sd') renderSDView(); else renderFM(); };
-$('#fmV').onclick=e=>{ state.fm.showV=!state.fm.showV; e.currentTarget.setAttribute('aria-pressed',state.fm.showV); if(state.view==='sd') renderSDView(); else if(state.view==='vw') renderVW(); else if(state.view==='st') renderST(); else renderFM(); };
+$('#fmM').onclick=e=>{ state.fm.showM=!state.fm.showM; e.currentTarget.setAttribute('aria-pressed',state.fm.showM); $('#sideWrap').hidden=!state.fm.showM; rerenderSolve(); };
+$('#fmN').onclick=e=>{ state.fm.showN=!state.fm.showN; e.currentTarget.setAttribute('aria-pressed',state.fm.showN); rerenderSolve(); };
+$('#fmV').onclick=e=>{ state.fm.showV=!state.fm.showV; e.currentTarget.setAttribute('aria-pressed',state.fm.showV); rerenderSolve(); };
 
 /* ---------- force method view ---------- */
 function fmtEI(v,dec=2){ const a=Math.abs(v); return (v<0?'−':'')+a.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
 function sgn(v){ return v<0?' − ':' + '; }
 function dispTxt(v,d){ return d===2 ? `${fmt(v*1000,3)} mrad` : q(v,'defl',3); }
 function renderFM(){
-  $('#fmN').hidden = (state.view!=='fm'&&state.view!=='sd') || isBeam();
+  $('#fmN').hidden = !isInd(state.view) || isBeam();
   if(state.view==='sd'){ renderSDView(); }
   const box=$('#fmView'); if(box.hidden) return;
   const R=forceMethod(), det=R.det;
@@ -5023,8 +5152,454 @@ function renderFM(){
     if(state.fm.showV) renderMini($('#fmFinV'),{restr:realR, samples:R.fin, diag:'V'});
     if(state.fm.showN&&!isBeam()) renderMini($('#fmFinN'),{restr:realR, samples:R.fin, diag:'N'});
   }
+  decorateSteps(box);
 }
 new ResizeObserver(()=>{ if(!$('#fmView').hidden) renderFM(); }).observe($('#fmView'));
+
+/* ======================= sway shapes (rigid-link sketch, like a hand solution) ======================= */
+const IND_VIEWS=['fm','sd','md','mf','ms'], MX_VIEWS=['md','mf','ms'];
+const isInd=v=>IND_VIEWS.includes(v), isMx=v=>MX_VIEWS.includes(v);
+function rerenderSolve(){ const v=state.view; if(v==='fm') renderFM(); else if(v==='sd') renderSDView(); else if(isMx(v)) renderMX(); else if(v==='vw') renderVW(); else if(v==='st') renderST(); }
+const degOf=n=>state.members.filter(m=>m[0]===n||m[1]===n).length;
+// a truss: every joint is pinned, and every load sits on a joint
+function isTruss(){
+  if(state.members.length<2||!Object.values(state.hinges||{}).some(Boolean)) return false;
+  const R=restraintsFrom(state.supports);
+  if(!state.nodes.every((_,n)=>{ const d=degOf(n); return d>0 && !(R[n]||[]).includes(2) && (d===1||isHingeNode(n)); })) return false;
+  return state.loads.every(l=>{ if(l.type!=='point'||!state.runs[l.run]) return false; const {t}=loadMember(l); return t<0.004||t>0.996; });
+}
+// overhangs carry statically known moments, so they are peeled off before looking for sway
+function overhangs(){
+  const R=restraintsFrom(state.supports), over=new Set(), root={};
+  for(let go=true;go;){ go=false;
+    state.nodes.forEach((_,n)=>{ if(root[n]!=null||(R[n]||[]).length) return;
+      const ms=state.members.map((_,i)=>i).filter(i=>!over.has(i)&&(state.members[i][0]===n||state.members[i][1]===n));
+      if(ms.length===1 && over.size<state.members.length){ over.add(ms[0]); const [a,b]=state.members[ms[0]]; root[n]=a===n?b:a; go=true; } }); }
+  const find=n=>{ let k=0; while(root[n]!=null&&k++<99) n=root[n]; return n; };
+  return {over, isTip:n=>root[n]!=null, find};
+}
+function netLoad(){ let fx=0, fy=0; (state.result&&state.result.EL||[]).forEach(l=>{ if(l.type==='moment') return; const d=DIRS[l.dir]||[0,0];
+  const P=l.type==='point'?l.mag:(l.wa+l.wb)/2*(l.b-l.a)*memberLen(l.m); fx+=d[0]*P; fy+=d[1]*P; }); return {fx,fy}; }
+// independent sways: joint displacements when no member can stretch. Each one is 1 at its own joint and 0 at the others.
+function swayModes(ov=overhangs()){
+  const N=state.nodes.length, R=restraintsFrom(state.supports), rows=[];
+  const order=[]; for(let n=0;n<N;n++) if(!ov.isTip(n)) order.push([n,1]); for(let n=0;n<N;n++) if(!ov.isTip(n)) order.push([n,0]);
+  const col={}; order.forEach(([n,d],i)=>col[n+':'+d]=i);
+  state.members.forEach(([a,b],i)=>{ if(ov.over.has(i)) return; const L=memberLen(i), c=(state.nodes[b][0]-state.nodes[a][0])/L, s=(state.nodes[b][1]-state.nodes[a][1])/L;
+    const r=new Array(order.length).fill(0); r[col[a+':0']]=-c; r[col[a+':1']]=-s; r[col[b+':0']]=c; r[col[b+':1']]=s; rows.push(r); });
+  Object.entries(R).forEach(([n,ds])=>ds.forEach(d=>{ if(d<2&&col[n+':'+d]!=null){ const r=new Array(order.length).fill(0); r[col[n+':'+d]]=1; rows.push(r); } }));
+  const piv=[]; let rk=0;
+  for(let c=0;c<order.length;c++){ let p=-1,b=1e-9; for(let i=rk;i<rows.length;i++) if(Math.abs(rows[i][c])>b){ b=Math.abs(rows[i][c]); p=i; }
+    if(p<0) continue; [rows[rk],rows[p]]=[rows[p],rows[rk]]; const f=rows[rk][c]; rows[rk]=rows[rk].map(v=>v/f);
+    for(let i=0;i<rows.length;i++) if(i!==rk&&Math.abs(rows[i][c])>1e-14){ const g=rows[i][c]; rows[i]=rows[i].map((v,k)=>v-g*rows[rk][k]); }
+    piv.push(c); rk++; }
+  const net=netLoad(), out=[];
+  order.forEach(([n,d],c)=>{ if(piv.includes(c)) return;
+    const f=d===0?net.fx:net.fy, dir=Math.abs(f)>1e-9?Math.sign(f):(d===0?1:-1), v=new Array(order.length).fill(0); v[c]=dir; piv.forEach((pc,i)=>v[pc]=-rows[i][c]*dir);
+    const disp=state.nodes.map((_,m)=>{ const q=ov.find(m); return [col[q+':0']!=null?v[col[q+':0']]:0, col[q+':1']!=null?v[col[q+':1']]:0].map(x=>Math.abs(x)<1e-10?0:x); });
+    const psi=state.members.map(([a,b],i)=>{ if(ov.over.has(i)) return 0; const L=memberLen(i), cx=(state.nodes[b][0]-state.nodes[a][0])/L, s=(state.nodes[b][1]-state.nodes[a][1])/L;
+      const x=(-(disp[b][0]-disp[a][0])*s+(disp[b][1]-disp[a][1])*cx)/L*-SG(); return Math.abs(x)<1e-10?0:x; });
+    out.push({n,d,dir,disp,psi,assumed:Math.abs(f)<=1e-9,force:f}); });
+  out.forEach(m=>m.many=out.length>1); out.forEach((m,k)=>m.name=out.length>1?`Δ<sub>${k+1}</sub>`:'Δ'); out.forEach((m,k)=>m.plain=out.length>1?`Δ${sub(k+1)}`:'Δ');
+  return out;
+}
+const dirWord=m=>m.d===0?(m.dir>0?'right':'left'):(m.dir>0?'up':'down');
+const lcw=()=>state.ccw?'anticlockwise':'clockwise';
+// 0.375 → 3Δ/8, 0.5 → Δ/2, otherwise a decimal
+function fracD(v,name='Δ'){
+  if(Math.abs(v)<1e-9) return '0'; const s=v<0?'−':'', a=Math.abs(v);
+  for(let q=1;q<=120;q++){ const p=Math.round(a*q); if(p>0&&p<=40&&Math.abs(a-p/q)<1e-7*Math.max(1,a)) return s+(p===1?'':p)+name+(q===1?'':'/'+q); }
+  return s+String(+a.toFixed(4))+name;
+}
+// sketch: dashed original shape, straight blue members after the sway, each joint's path and the member rotations
+function drawSway(canvas,md,opt={}){
+  if(!canvas) return;
+  const pos=(m,t,k)=>md.disp[state.members[m][0]][k]*(1-t)+md.disp[state.members[m][1]][k]*t;
+  const byMember=state.members.map(([a,b],m)=>[0,1].map(t=>({x0:state.nodes[a][0]*(1-t)+state.nodes[b][0]*t, y0:state.nodes[a][1]*(1-t)+state.nodes[b][1]*t, dx:pos(m,t,0), dy:pos(m,t,1)})));
+  const maxDisp=Math.max(1e-9,...md.disp.map(d=>Math.hypot(...d)));
+  const res={unstable:false,maxDisp,byMember,samples:byMember.flat(),nodeDisp:md.disp,u:[]};
+  const R0=restraintsFrom(state.supports), Lf=uc(1,'len');
+  const hz=(opt.EL||[]).filter(l=>l.type!=='moment'&&(DIRS[l.dir]||[0,0])[md.d]);
+  renderMini(canvas,{restr:R0, EL:hz.filter(l=>l.type==='udl'), res, after:(w,h,D)=>{
+    // the loads that push the frame this way, drawn just above where they act
+    if(md.d===0) hz.filter(l=>l.type==='point').forEach(l=>{ const [a,b]=state.members[l.m],A=state.nodes[a],B=state.nodes[b],[x,y0]=toS(A[0]+(B[0]-A[0])*l.t,A[1]+(B[1]-A[1])*l.t),s=DIRS[l.dir][0],y=y0-44; const src=state.loads.find(z=>z.id===l.id),c=src?loadColor(src):C.load;
+      arrow(x-s*26,y,x+s*16,y,c,3,10); setFont(13,700); const t=q(l.mag,'force',0); label(t,x-s*(34+ctx.measureText(t).width/2),y,c,'center',13,700); });
+    const joints=state.nodes.map((_,n)=>n).filter(n=>Math.hypot(...md.disp[n])>1e-6), cen=structSpan(), mid=(cen.minx+cen.maxx)/2;
+    joints.forEach(n=>{
+      const p=state.nodes[n], u=md.disp[n], [x,y]=toS(...p), [x2,y2]=toS(p[0]+u[0]*D,p[1]+u[1]*D);
+      if(Math.abs(u[1])>1e-6&&Math.abs(u[0])>1e-6){ // the movement triangle: across, then up or down
+        ctx.save(); ctx.strokeStyle=C.load; ctx.lineWidth=1.6; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+        const right=x2>=x; label(fracD(Math.abs(u[1]),md.plain),x2+(right?7:-7),(y+y2)/2,C.load,right?'left':'right',13,700); }
+      arrow(x,y,x2,y2,C.load,2.2,8);
+      ctx.beginPath(); ctx.arc(x2,y2,4.5,0,Math.PI*2); ctx.fillStyle=C.deform; ctx.fill(); ctx.strokeStyle=C.paper; ctx.lineWidth=1.5; ctx.stroke();
+      label(letter(n)+'′', x2+(x2>=x?11:-11), y2+(y2>y+3?13:-12), C.deform,'center',14,700);
+      if(Math.abs(u[0])>1e-6) label(fracD(Math.abs(u[0]),md.plain),(x+x2)/2,(y2<y-3?y+13:Math.min(y,y2)-11),C.load,'center',14,700);
+      else label(fracD(Math.abs(u[1]),md.plain),x+16,(y+y2)/2,C.load,'left',14,700);
+    });
+    // a right angle where a leg on a fixed point meets its joint's path
+    state.members.forEach(([a,b],m)=>{ const f=Math.hypot(...md.disp[a])<1e-6?a:Math.hypot(...md.disp[b])<1e-6?b:-1; if(f<0||!md.psi[m]) return; const j=f===a?b:a;
+      const p=toS(...state.nodes[j]), q=toS(...state.nodes[f]), l=Math.hypot(q[0]-p[0],q[1]-p[1]), e=[(q[0]-p[0])/l,(q[1]-p[1])/l], dl=Math.hypot(...md.disp[j]), g=[md.disp[j][0]/dl,-md.disp[j][1]/dl], r=9;
+      if(Math.abs(e[0]*g[0]+e[1]*g[1])>0.02) return;
+      ctx.strokeStyle=C.muted; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(p[0]+e[0]*r,p[1]+e[1]*r); ctx.lineTo(p[0]+(e[0]+g[0])*r,p[1]+(e[1]+g[1])*r); ctx.lineTo(p[0]+g[0]*r,p[1]+g[1]*r); ctx.stroke(); });
+    state.members.forEach(([a,b],m)=>{ if(!md.psi[m]) return;
+      const A=state.nodes[a],B=state.nodes[b],ua=md.disp[a],ub=md.disp[b],[x,y]=toS((A[0]+B[0]+(ua[0]+ub[0])*D)/2,(A[1]+B[1]+(ua[1]+ub[1])*D)/2);
+      const ccw=md.psi[m]*(state.ccw?1:-1)>0, horiz=Math.abs(B[0]-A[0])>=Math.abs(B[1]-A[1]), txt=`${ccw?'↺':'↻'} ψ = ${fracD(Math.abs(md.psi[m])/Lf,md.plain)}`;
+      setFont(12.5,700); const tw=ctx.measureText(txt).width/2+16, side=(A[0]+B[0])/2<mid-1e-6?-1:1;
+      pill(txt, clamp(horiz?x:x+side*tw,tw,w-tw), clamp(horiz?y+22:y,14,h-14), C.deform, 12.5); });
+    const t=md.many?`${md.plain}: ${letter(md.n)} moves ${dirWord(md)}`:`Sways ${dirWord(md)}`; setFont(14,700); label((md.dir>0&&md.d===0?t+' →':md.d===0?'← '+t:t),w/2,16,C.load,'center',14,700);
+  }});
+}
+function swayWords(md){
+  if(md.many) return `<b>${md.name}</b>: move ${letter(md.n)} ${dirWord(md)} and keep the other sway at zero. ${md.assumed?'No load pushes sideways, so the direction is assumed.':'This is the way the loads push.'} If ${md.name} comes out negative, it really goes the other way.`;
+  const f=q(Math.abs(md.force),'force',1);
+  return md.assumed
+    ? `Nothing pushes this frame ${md.d===0?'sideways':'up or down'}, so the direction is a guess: <b>assume it sways ${dirWord(md)}</b>. If Δ comes out negative, it really goes the other way.`
+    : `The loads add up to <b>${f} ${md.d===0?'to the ':''}${dirWord(md)}</b>, so draw the frame swaying <b>${dirWord(md)}</b>. If Δ comes out negative, it really goes the other way.`;
+}
+function swayWorking(md){
+  const Lf=uc(1,'len'), S=x=>`<b>${x}</b>`, rows=[];
+  state.members.forEach(([a,b],m)=>{ const nm=letter(a)+letter(b), ua=md.disp[a], ub=md.disp[b], dx=state.nodes[b][0]-state.nodes[a][0], dy=state.nodes[b][1]-state.nodes[a][1];
+    let how; const psi=md.psi[m]/Lf;
+    if(!md.psi[m]) how='Both ends move the same way, so it only shifts across. No rotation.';
+    else if(Math.abs(dy)<1e-9){ const mv=(n,u)=>Math.abs(u[1])<1e-9?`${letter(n)} stays level`:`${letter(n)} goes ${u[1]>0?'up':'down'} ${fracD(Math.abs(u[1]),md.name)}`;
+      how=`${mv(a,ua)}, ${mv(b,ub)}. Difference ÷ length = ${fracD(Math.abs(ub[1]-ua[1]),md.name)} ÷ ${nf(memberLen(m)*Lf)}`; }
+    else if(Math.hypot(...ua)<1e-9||Math.hypot(...ub)<1e-9){ const u=Math.hypot(...ua)<1e-9?ub:ua, j=u===ub?b:a;
+      how=Math.abs(dx)<1e-9?`Vertical, so ${letter(j)} goes straight across. <span class="nb">Sideways move ÷ height = ${fracD(Math.abs(u[0]),md.name)} ÷ ${nf(Math.abs(dy)*Lf)}</span>`
+        :`Leans (run ${nf(Math.abs(dx)*Lf)}, rise ${nf(Math.abs(dy)*Lf)}), so ${letter(j)} moves at 90° to it: ${fracD(Math.abs(u[0]),md.name)} across and ${fracD(Math.abs(u[0]),md.name)} × ${nf(Math.abs(dx)*Lf)}/${nf(Math.abs(dy)*Lf)} = ${fracD(Math.abs(u[1]),md.name)} ${u[1]>0?'up':'down'}. <span class="nb">Sideways move ÷ height = ${fracD(Math.abs(u[0]),md.name)} ÷ ${nf(Math.abs(dy)*Lf)}</span>`; }
+    else how='Relative movement at 90° to the member ÷ its length';
+    rows.push(`<tr><td>${nm}</td><td class="how">${how}</td><td>${S(fracD(psi,md.name))}</td></tr>`); });
+  return `<div class="wtab"><table class="sdt swt"><tr><th>Member</th><th>How</th><th style="white-space:nowrap">ψ (${lcw()} +)</th></tr>${rows.join('')}</table></div>`;
+}
+
+/* ======================= slope-deflection written out in θ and Δ ======================= */
+function endM(res,m){ const g=SG(), a=res.els.find(e=>e.m===m&&e.t0<1e-9), b=res.els.find(e=>e.m===m&&e.t1>1-1e-9); return [-a.f[2]*g,-b.f[5]*g]; }
+function holdSway(modes){ const R=restraintsFrom(state.supports); modes.forEach(m=>{ R[m.n]=[...new Set([...(R[m.n]||[]),m.d])].sort(); }); return R; }
+// chord rotations that are known before any sway happens (support settlement)
+function heldPsi(res){ return state.members.map(([a,b],m)=>{ const L=memberLen(m), c=(state.nodes[b][0]-state.nodes[a][0])/L, s=(state.nodes[b][1]-state.nodes[a][1])/L;
+  const x=(-(res.u[3*b]-res.u[3*a])*s+(res.u[3*b+1]-res.u[3*a+1])*c)/L*-SG(); return Object.values(state.settle).some(Boolean)&&Math.abs(x)>1e-6?x:0; }); }
+function jointCouple(n){ let v=0; (state.result.EL||[]).forEach(l=>{ if(l.type!=='moment') return; const [a,b]=state.members[l.m], at=l.t<1e-6?a:l.t>1-1e-6?b:-1; if(at===n) v+=(l.dir==='cw'?1:-1)*l.mag*SG(); }); return v; }
+// work done by the span and joint loads when the sway shape md is applied (joints move, but don't rotate)
+function loadWork(md){ let w=0; (state.result.EL||[]).forEach(l=>{ const [a,b]=state.members[l.m], at=(t,k)=>md.disp[a][k]*(1-t)+md.disp[b][k]*t;
+  if(l.type==='moment'){ if(l.t>1e-6&&l.t<1-1e-6) w+=(l.dir==='cw'?1:-1)*l.mag*SG()*md.psi[l.m]; return; }
+  const d=DIRS[l.dir]||[0,0], f=t=>d[0]*at(t,0)+d[1]*at(t,1);
+  if(l.type==='point'){ w+=l.mag*f(l.t); return; }
+  const len=(l.b-l.a)*memberLen(l.m), fa=f(l.a), fb=f(l.b); w+=len*(l.wa*fa/3+l.wb*fb/3+(l.wa*fb+l.wb*fa)/6); }); return w; }
+function polyTxt(terms,konst){ let s=''; terms.filter(t=>Math.abs(t.c)>5e-7).forEach(t=>{ const a=Math.abs(t.c), n=Math.abs(a-1)<1e-9?'':fmt(a,4).replace(/\.?0+$/,''); s+=(s?(t.c<0?' − ':' + '):(t.c<0?'−':''))+n+t.t; });
+  if(!s) return fmt(konst||0,2).replace(/^-/,'−'); if(konst!=null&&Math.abs(konst)>=0.005) s+=(konst<0?' − ':' + ')+fmt(Math.abs(konst),2); return s; }
+function sdSystem(kin,sd,modes){
+  const EI=uc(sd.EI,'EI'), Lf=uc(1,'len'), held=solve({restraints:holdSway(modes)}); if(held.unstable) return null;
+  const psi0=heldPsi(held), var_=[...kin.rot.map(n=>({k:'t'+n,t:`EIθ<sub>${letter(n)}</sub>`,v:sd.theta[n]*EI})), ...modes.map((m,i)=>({k:'d'+i,t:`EI${m.name}`,v:state.result.u[3*m.n+m.d]*m.dir*Lf*EI}))];
+  const row=(m,end)=>{ const near=end?m.b:m.a, far=end?m.a:m.b, rN=end?m.relB:m.relA, rF=end?m.relA:m.relB, F=end?m.FEMba:m.FEMab, Ff=end?m.FEMab:m.FEMba, L=m.L*Lf, k=m.k||1, c={};
+    if(rN) return {c,k:0,zero:true};
+    if(kin.rot.includes(near)) c['t'+near]=(rF?3:4)*k/L; if(!rF&&kin.rot.includes(far)) c['t'+far]=2*k/L;
+    const kp=(rF?-3:-6)*k/L; modes.forEach((md,i)=>{ if(md.psi[m.m]) c['d'+i]=kp*md.psi[m.m]/Lf; });
+    return {c,k:uc(rF?F-Ff/2:F,'moment')+kp*EI*psi0[m.m]}; };
+  const eq=[]; const add=(o,r,f)=>{ Object.entries(r.c).forEach(([k,v])=>o.c[k]=(o.c[k]||0)+v*f); o.k+=r.k*f; };
+  kin.rot.forEach(n=>{ const o={c:{},k:-uc(jointCouple(n),'moment'),lab:`Joint ${letter(n)}`}; sd.members.forEach(m=>{ if(m.a===n) add(o,row(m,0),1); if(m.b===n) add(o,row(m,1),1); }); eq.push(o); });
+  modes.forEach(md=>{ const o={c:{},k:uc(loadWork(md),'force'),lab:`Sway ${md.name}`,sway:md}; sd.members.forEach(m=>{ const p=md.psi[m.m]/Lf; if(p){ add(o,row(m,0),p); add(o,row(m,1),p); } }); eq.push(o); });
+  const sol=eq.length?solveSmall(eq.map(e=>var_.map(v=>e.c[v.k]||0)),eq.map(e=>-e.k)):[];
+  if(!sol) return null;
+  return {var_,row,eq,sol,psi0,txt:r=>r.zero?'0':polyTxt(var_.map(v=>({c:r.c[v.k]||0,t:v.t})),r.k),
+    eqTxt:o=>`${polyTxt(var_.map(v=>({c:o.c[v.k]||0,t:v.t})),0)} = ${fmt(-o.k,2).replace(/^-/,'−')}`};
+}
+function swayEqTxt(md){
+  const Lf=uc(1,'len'), nm=(a,b)=>`M<sub>${letter(a)}${letter(b)}</sub>`, parts=[];
+  state.members.forEach(([a,b],m)=>{ const p=md.psi[m]/Lf; if(!p) return; parts.push([p,`(${nm(a,b)} + ${nm(b,a)})`]); });
+  const w=uc(loadWork(md),'force');
+  return parts.map(([p,t],i)=>`${i?(p<0?' − ':' + '):(p<0?'−':'')}${fracD(Math.abs(p),t).replace(/^([\d.]*)(\(.*\))(\/\d+)?$/,(x,n,g,d)=>`${n}${g}${d||''}`)}`).join('')+(Math.abs(w)>=0.005?`${w<0?' − ':' + '}${fmt(Math.abs(w),2)}`:'')+' = 0';
+}
+
+/* ======================= moment distribution ======================= */
+function momentDist(){
+  const r=state.result; if(!r||r.unstable) return {error:'unstable'};
+  if(isTruss()) return {error:'truss'};
+  const sd=slopeDeflection(), ov=overhangs(), R=restraintsFrom(state.supports), Lf=uc(1,'len'), EI=uc(sd.EI,'EI'), modes=swayModes(ov);
+  const pinned=n=>pinEnd(n)&&Math.abs(jointCouple(n))<1e-9, rel=n=>isHingeNode(n)||pinned(n), mom=v=>uc(v,'moment');
+  const free=state.nodes.map((_,n)=>n).filter(n=>!ov.isTip(n)&&!rel(n)&&!(R[n]||[]).includes(2));
+  const ends=[];
+  state.nodes.forEach((_,n)=>{ if(ov.isTip(n)) return; sd.members.forEach(m=>{ [0,1].forEach(e=>{ if((e?m.b:m.a)!==n) return; const far=e?m.a:m.b, o=ov.over.has(m.m), rN=rel(n), rF=rel(far), k=m.k||1;
+    ends.push({n,far,m:m.m,e,over:o,rN,rF,L:m.L*Lf,k,num:o||rN?0:rF?3:4,K:o||rN?0:(rF?3:4)*k/(m.L*Lf),name:letter(n)+letter(far)}); }); }); });
+  const at=(m,e)=>ends.findIndex(x=>x.m===m&&x.e===e);
+  const joints=free.map(n=>{ const ix=ends.map((x,i)=>i).filter(i=>ends[i].n===n), sum=ix.reduce((s,i)=>s+ends[i].K,0); ix.forEach(i=>ends[i].DF=sum?ends[i].K/sum:0); return {n,ix,sum}; }).filter(j=>j.sum>0);
+  ends.forEach(x=>{ if(x.DF==null) x.DF=x.over?0:isHingeNode(x.n)?null:x.rN?1:0; });
+  const held=solve({restraints:holdSway(modes)}); if(held.unstable) return {error:'held'};
+  const psi0=heldPsi(held);
+  const femOf=(psi,loads)=>ends.map(x=>{ const m=sd.members[x.m]; if(x.over) return loads?mom(x.e?m.Mba:m.Mab):0; if(x.rN) return 0;
+    const near=loads?(x.e?m.FEMba:m.FEMab):0, far=loads?(x.e?m.FEMab:m.FEMba):0; return mom(x.rF?near-far/2:near)-(x.rF?3:6)*x.k*EI*psi[x.m]/x.L; });
+  const run=(fem,app)=>{ const rows=[{t:'FEM',v:fem.slice()}], M=fem.slice(), top=Math.max(1e-9,...fem.map(Math.abs),...joints.map(j=>Math.abs(app?mom(jointCouple(j.n)):0))); let cur=fem.slice(), first=true;
+    for(let it=0;it<40;it++){ const d=ends.map(()=>null); let big=0;
+      joints.forEach(j=>{ const un=j.ix.reduce((s,i)=>s+cur[i],0)-(first&&app?mom(jointCouple(j.n)):0); big=Math.max(big,Math.abs(un)); j.ix.forEach(i=>{ if(ends[i].K) d[i]=-ends[i].DF*un; }); });
+      if(big<1e-4*top) { if(rows.length>1&&rows[rows.length-1].t==='CO'){ /* always end on a distribution */ rows.push({t:'DIST',v:d}); d.forEach((v,i)=>M[i]+=v||0); } break; }
+      rows.push({t:'DIST',v:d}); d.forEach((v,i)=>M[i]+=v||0);
+      const co=ends.map(()=>null); let any=false; d.forEach((v,i)=>{ if(v==null||ends[i].rF) return; const k=at(ends[i].m,1-ends[i].e); if(k>=0){ co[k]=v/2; any=true; } });
+      if(!any||!joints.some(j=>j.ix.some(i=>co[i]!=null))){ if(any){ rows.push({t:'CO',v:co}); co.forEach((v,i)=>M[i]+=v||0); } break; }
+      rows.push({t:'CO',v:co}); co.forEach((v,i)=>M[i]+=v||0); cur=co.map(v=>v||0); first=false; }
+    return {rows,M}; };
+  const I=run(femOf(psi0,true),true), reac=(res,md)=>{ const e=res.reactions.find(x=>x.n===md.n); return uc(e?[e.Rx,e.Ry][md.d]:0,'force'); };
+  const Rk=modes.map(md=>reac(held,md));
+  const sways=modes.map((md,k)=>{ // pick EIΔ′ so the first member that rotates gets a fixed-end moment of 10
+    const f=femOf(md.psi,false), i0=f.findIndex(v=>Math.abs(v)>1e-9); if(i0<0) return null;
+    const s=10/Math.abs(f[i0]), fem=f.map(v=>v*s), T=run(fem,false);
+    const others=modes.filter((_,j)=>j!==k), res=solve({restraints:holdSway(others),EL:[],settle:{},unit:{n:md.n,d:md.d,val:md.dir}}); if(res.unstable) return null;
+    const fac=s/(res.u[3*md.n+md.d]*md.dir*1);
+    return {md,EID:s*EI*Lf,fem,...T,res,fac,Rp:modes.map((o,j)=>j===k?uc(fac*md.dir,'force'):reac(res,o)*fac),pick:ends[i0]}; });
+  if(sways.some(s=>!s)) return {error:'mode'};
+  const c=modes.length?solveSmall(modes.map((_,j)=>sways.map(s=>s.Rp[j])),Rk.map(v=>-v)):[]; if(!c) return {error:'mode'};
+  const M=ends.map((_,i)=>I.M[i]+sways.reduce((a,s,k)=>a+c[k]*s.M[i],0)), exact=ends.map(x=>mom(x.e?sd.members[x.m].Mba:sd.members[x.m].Mab));
+  const top=Math.max(1,...exact.map(Math.abs)), ok=M.every((v,i)=>Math.abs(v-exact[i])<0.01*top);
+  return {ends,joints,modes,held,psi0,I,Rk,sways,c,M,exact,ok,EI,ov,sd};
+}
+const n2=v=>v==null?'':fmt(v,2).replace(/^-/,'−'), n3=v=>fmt(v,3).replace(/^-/,'−'), par=v=>v<0?`(${n2(v)})`:n2(v);
+function distTable(D,T,lab){
+  const E=D.ends, grp=[]; E.forEach(x=>{ if(!grp.length||grp[grp.length-1].n!==x.n) grp.push({n:x.n,c:0}); grp[grp.length-1].c++; });
+  const st=i=>i>0&&E[i].n!==E[i-1].n?'j0':'';
+  const tr=(t,v,cls)=>`<tr class="${cls||''}"><th>${t}</th>${v.map((x,i)=>`<td class="${st(i)}">${x}</td>`).join('')}</tr>`;
+  let cyc=0;
+  return `<div class="wtab"><table class="dist"><tr class="jh2"><th>Joint</th>${grp.map((g,i)=>`<td colspan="${g.c}" class="${i?'j0':''}">${letter(g.n)}</td>`).join('')}</tr>
+    ${tr('Member',E.map(x=>x.name),'mem')}${tr('DF',E.map(x=>x.DF==null?'–':String(+x.DF.toFixed(3))),'df')}
+    ${T.rows.filter((R,i)=>i<2||(R.t==='CO'?[R,T.rows[i+1]||R]:[T.rows[i-1],R]).some(z=>z.v.some(v=>Math.abs(v||0)>=0.005))).map(R=>tr(R.t==='FEM'?'FEM':R.t==='DIST'?`Dist ${++cyc}`:'C.O.',R.v.map(v=>n2(v)),R.t.toLowerCase())).join('')}
+    ${tr(lab,T.M.map(n2),'tot')}</table></div>`;
+}
+function firstCycle(D,T,app){
+  const d1=T.rows[1], co=T.rows[2]; if(!d1) return '';
+  let h='';
+  D.joints.forEach(j=>{ const f=j.ix.map(i=>T.rows[0].v[i]), a=app?uc(jointCouple(j.n),'moment'):0, un=f.reduce((s,v)=>s+v,0)-a;
+    h+=`<div class="wline"><b>Joint ${letter(j.n)}</b> is out of balance by ${f.map((v,k)=>k?(v<0?' − ':' + ')+n2(Math.abs(v)):n2(v)).join('')}${a?` − (${n2(a)} applied)`:''} = <b>${n2(un)}</b><br>`+
+      j.ix.filter(i=>D.ends[i].K).map(i=>`<span class="ind">${D.ends[i].name}: −(${+D.ends[i].DF.toFixed(3)})(${n2(un)}) = ${n2(d1.v[i])}</span>`).join('')+'</div>'; });
+  if(co&&co.t==='CO') h+=`<div class="wline"><b>Carry over</b> half to the far end<br>${co.v.map((v,i)=>v==null?'':`<span class="ind">${D.ends[i].name[1]}${D.ends[i].name[0]} → ${D.ends[i].name}: ½(${n2(v*2)}) = ${n2(v)}</span>`).join('')}</div>`;
+  return `<details class="vwork" open><summary>First cycle, worked out</summary><div class="wlines">${h}</div></details>`;
+}
+// the holding force from column free bodies and ΣFx, laid out like a hand solution
+function restraintWork(D,res,fac,M,EL,R,md,sym){
+  const Lf=uc(1,'len'), Ff=uc(1,'force'), Mf=uc(1,'moment'), sup=restraintsFrom(state.supports), g=state.ccw?1:-1, lines=[], hs=[];
+  if(md&&md.d===0&&D.modes.length===1){
+    for(const n of Object.keys(sup).map(Number)){ if(!sup[n].includes(0)) continue;
+      const ms=state.members.map((_,i)=>i).filter(i=>state.members[i].includes(n)), re=res.reactions.find(x=>x.n===n); if(ms.length!==1||!re) { lines.length=0; hs.length=0; break; }
+      const m=ms[0], top=state.members[m].find(x=>x!==n), B=state.nodes[n], T=state.nodes[top], dx=B[0]-T[0], dy=B[1]-T[1]; if(Math.abs(dy)<1e-6){ hs.length=0; break; }
+      const H=re.Rx*fac*Ff, V=re.Ry*fac*Ff, i=D.ends.findIndex(x=>x.m===m&&x.n===top), mt=(i>=0?M[i]:0)*g, mb=re.Mz*fac*Mf;
+      let ml=0; EL.filter(l=>l.m===m).forEach(l=>{ const [a,b]=state.members[m], P=t=>[state.nodes[a][0]*(1-t)+state.nodes[b][0]*t-T[0], state.nodes[a][1]*(1-t)+state.nodes[b][1]*t-T[1]], tt=top===a?0:1;
+        if(l.type==='moment'){ if(Math.abs(l.t-tt)>1e-6) ml+=(l.dir==='ccw'?1:-1)*l.mag; return; }
+        const d=DIRS[l.dir], mo=(p,F)=>p[0]*d[1]*F-p[1]*d[0]*F; if(l.type==='point') ml+=mo(P(l.t),l.mag); else { const N=40, len=(l.b-l.a)*memberLen(m); for(let k=0;k<N;k++){ const z=(k+.5)/N, w=l.wa+(l.wb-l.wa)*z; ml+=mo(P(l.a+(l.b-l.a)*z),w*len/N); } } });
+      ml*=Mf; hs.push([n,H]);
+      const t=[[-dy*Lf,`H<sub>${letter(n)}</sub>`]]; let s=polyTxt([{c:-dy*Lf,t:`·H<sub>${letter(n)}</sub>`}],null);
+      const num=(v)=>Math.abs(v)<0.005?'':(v<0?' − ':' + ')+n2(Math.abs(v)).replace('−','');
+      if(Math.abs(dx)>1e-9) s+=`${dx*V<0?' − ':' + '}(${nf(Math.abs(dx)*Lf)})(${n2(Math.abs(V))})`;
+      s+=num(mt)+num(mb)+num(ml);
+      lines.push(`<div class="wline"><b>Column ${letter(n)}${letter(top)}</b>: moments about ${letter(top)}<br><span class="ind">${s} = 0 &nbsp;⇒&nbsp; <b>H<sub>${letter(n)}</sub> = ${n2(H)}</b> ${uu('force')}</span>${Math.abs(dx)>1e-9?`<span class="ind sm">V<sub>${letter(n)}</sub> = ${n2(V)} ${uu('force')} is the end shear of the beam it holds up</span>`:''}</div>`); }
+    if(hs.length&&lines.length){ const fx=EL===state.result.EL?netLoad().fx*Ff:0, sum=hs.map(([,H])=>H), txt=[...(Math.abs(fx)>1e-9?[fx]:[]),...sum].map((v,i)=>i?(v<0?' − ':' + ')+n2(Math.abs(v)):n2(v)).join('');
+      return `<div class="wlines">${lines.join('')}<div class="wline"><b>Whole frame, ΣF<sub>x</sub> = 0</b><br><span class="ind">${txt} + ${sym} = 0 &nbsp;⇒&nbsp; <b class="boxed">${sym} = ${n2(R)} ${uu('force')}</b></span></div></div><p class="note">Forces to the right and anticlockwise moments are positive in these free bodies.</p>`; }
+  }
+  return '';
+}
+function restraintByWork(D,md,M,R,sym,loads){
+  const Lf=uc(1,'len'), w=loads?uc(loadWork(md),'force'):0, bits=[];
+  state.members.forEach(([a,b],m)=>{ const p=md.psi[m]/Lf; if(!p) return; const i=D.ends.findIndex(x=>x.m===m&&x.e===0), j=D.ends.findIndex(x=>x.m===m&&x.e===1); bits.push(`(${n2(M[i])} ${M[j]<0?'−':'+'} ${n2(Math.abs(M[j]))})(${nf(p)})`); });
+  return `<div class="wline"><b>${sym} at ${letter(md.n)}</b> <span class="sm">push the frame through ${md.name} = 1 and add up the work</span><br><span class="ind">${md.dir<0?'−':''}${sym} ${loads?`+ ${par(w)} `:''}+ ${bits.join(' + ')} = 0 &nbsp;⇒&nbsp; <b>${sym} = ${n2(R)}</b> ${uu('force')}</span></div>`;
+}
+const step=(n,t,body,cls='')=>`<div class="card wide ${cls}"><h3><span class="step">${n}</span><span>${t}</span></h3>${body}</div>`;
+function finalCard(n,extra){
+  const f=state.fm; return step(n,'Final result',`${extra||''}<canvas class="mini" id="mxBent" style="height:260px"></canvas>
+    ${f.showM?`<h4 class="sub">Bending moment (${uu('moment')})</h4><canvas class="mini" id="mxM" style="height:250px"></canvas>`:''}${f.showV?`<h4 class="sub">Shear force (${uu('force')})</h4><canvas class="mini" id="mxV" style="height:250px"></canvas>`:''}
+    ${f.showN&&!isBeam()?`<h4 class="sub">Axial force (${uu('force')}), tension (T) and compression (C)</h4><canvas class="mini" id="mxN" style="height:250px"></canvas>`:''}
+    ${!f.showM&&!f.showV&&!f.showN?`<p class="note">Use the diagram buttons in the toolbar to add the final diagrams here.</p>`:''}`);
+}
+function finalDraw(res){ const restr=restraintsFrom(state.supports), f=state.fm; renderMini($('#mxBent'),{restr,EL:res.EL,res}); [['M',f.showM],['V',f.showV],['N',f.showN&&!isBeam()]].forEach(([k,on])=>{ if(on) renderMini($('#mx'+k),{restr,samples:res.elSamples,diag:k}); }); }
+const noteCard=(t,msg)=>`<div class="card wide"><h3>${t}</h3><p>${msg}</p></div>`;
+function renderMD(box){
+  const D=momentDist(), title='Moment distribution', mu=uu('moment'), fu=uu('force');
+  const bad={unstable:'The structure is unstable. Add or change a support first.',truss:'This is a truss: its members carry no bending, so there are no moments to distribute. Use Matrix stiffness.',held:'This structure can\'t be held against sway with simple restraints. Use Matrix stiffness instead.',mode:'Some joints here can move without bending any member, so this method can\'t be laid out. Use Matrix stiffness instead.'}[D.error] || (!D.ok?'This arrangement (for example a couple applied at a hinge) can\'t be laid out by hand with moment distribution. Use Matrix stiffness instead.':'');
+  if(bad){ box.innerHTML=`<div class="fm-grid">${solveHead()}${noteCard(title,bad)}</div>`; return null; }
+  const cards=[], draws=[], sway=D.modes.length, one=sway===1, prt=sway?' (Part I, sway held)':''; let s=0;
+  const hasMod=D.ends.some(x=>x.num===3), hasOver=D.ends.some(x=>x.over);
+  cards.push(step(++s,'Stiffness and distribution factors',`<p>Each joint shares its unbalanced moment between its members by stiffness: K = 4EI/L${hasMod?', or <b>3EI/L when the far end is a pin, roller or hinge</b>':''}. DF = K ÷ ΣK at the joint.${hasOver?' An overhang can\'t resist rotation, so its DF is 0.':''}</p>
+    <div class="wtab"><table class="sdt lft"><tr><th>Joint</th><th>Member</th><th>K</th><th>DF</th></tr>${D.joints.map(j=>j.ix.map((i,k)=>{ const x=D.ends[i]; return `<tr class="${k?'':'jrow'}"><td>${k?'':letter(j.n)}</td><td>${x.name}</td><td>${x.over?'0 (overhang)':`${x.num}${x.k!==1?`(${+x.k.toPrecision(4)}EI)`:'EI'}/${nf(x.L)} = ${fmt(x.K,4)}EI`}</td><td>${x.K?`${fmt(x.K,4)}/${fmt(j.sum,4)} = `:''}<b>${fmt(x.DF,3)}</b></td></tr>`; }).join('')).join('')}</table></div>
+    <p class="note">A fixed support has DF = 0: it takes carry-overs and never gives any back. A pin has DF = 1.</p>`));
+  if(sway){
+    const settled=D.psi0.some(Boolean);
+    cards.push(step(++s,'Can the frame sway?',`<p>${one?'Yes. The top can slide, so solve it in two parts:':`Yes, in ${sway} independent ways, so solve it in ${sway+1} parts:`}</p><ol class="plan"><li><b>Part I.</b> Hold the frame with an imaginary roller at ${D.modes.map(m=>letter(m.n)).join(' and ')} and distribute the load moments. Find the holding force R.</li><li><b>Part II.</b> Take the loads off, push the frame sideways by any amount you like, and find the force R′ that takes.</li><li><b>Combine.</b> The roller isn't really there, so scale Part II until the two forces cancel.</li></ol>
+      ${D.modes.map((md,k)=>`<p>${swayWords(md)}</p><canvas class="mini" id="mdSw${k}" style="height:320px"></canvas>${swayWorking(md)}`).join('')}`));
+    D.modes.forEach((md,k)=>draws.push(()=>drawSway($('#mdSw'+k),md,{EL:state.result.EL})));
+  }
+  cards.push(step(++s,'Fixed-end moments'+prt,`<p>Lock every joint and find the end moment each member's load causes (${signName()}).${D.psi0.some(Boolean)?' Support settlement adds −6EIψ/L² (−3EIψ/L² with a pinned far end), already included below.':''}</p>
+    ${femWorkingHTML(D.sd)}${D.I.rows[0].v.some(v=>Math.abs(v)>1e-9)?'':'<p class="status ok">No loads act along the members, so every fixed-end moment is 0.</p>'}
+    ${sway?`<canvas class="mini" id="mdHeld" style="height:260px"></canvas>`:''}`));
+  if(sway) draws.push(()=>renderMini($('#mdHeld'),{restr:holdSway(D.modes),EL:state.result.EL,loadLabels:true,marks:D.modes.map((m,k)=>({n:m.n,d:m.d,text:one?'R':`R${sub(k+1)}`,dashed:true}))}));
+  cards.push(step(++s,'Distribution table'+prt,`<p>Balance every joint, carry half over, and repeat until the numbers are tiny. Always finish on a Dist row so the joints stay balanced.</p>${distTable(D,D.I,sway?'M<sub>I</sub>':'M')}${firstCycle(D,D.I,true)}`));
+  if(sway){
+    const w1=one?restraintWork(D,D.held,1,D.I.M,state.result.EL,D.Rk[0],D.modes[0],'R'):'';
+    cards.push(step(++s,one?'Holding force R':'Holding forces R',`<p>${w1?'Cut each column free to get its base force, then balance the whole frame sideways.':'Each holding force comes from the work done when the frame is pushed through its sway shape.'}</p>${w1||`<div class="wlines">${D.modes.map((m,k)=>restraintByWork(D,m,D.I.M,D.Rk[k],one?'R':`R<sub>${k+1}</sub>`,true)).join('')}</div>`}`));
+    D.sways.forEach((sw,k)=>{ const nm=one?'':` for ${sw.md.name}`, x=sw.pick;
+      cards.push(step(++s,`Part II: sway only${nm}`,`<p>Remove the loads and push the frame ${dirWord(sw.md)}. The real Δ isn't known yet, so <b>pick the size</b>: make FEM<sub>${x.name}</sub> = ${n2(sw.fem[D.ends.indexOf(x)])}. That means EI${sw.md.name}′ = ${n2(sw.EID)}, and the other members follow from FEM = −6EIψ/L²${hasMod?' (−3EIψ/L² if the far end is pinned)':''}.</p>
+        <div class="wtab"><table class="sdt lft"><tr><th>End</th><th>ψ</th><th>FEM</th></tr>${D.ends.map((e,i)=>e.rN||e.over?'':`<tr><td>${e.name}</td><td>${fracD(sw.md.psi[e.m]/uc(1,'len'),sw.md.name+'′')}</td><td>${sw.md.psi[e.m]?`−${e.rF?3:6}${e.k!==1?`(${+e.k.toPrecision(4)})`:''}(${fracD(sw.md.psi[e.m]/uc(1,'len'),'@').replace('@',(z,i,t)=>/\d/.test(t[i-1]||'')?`(${n2(sw.EID)})`:n2(sw.EID))})/${nf(e.L)} = `:''}<b>${n2(sw.fem[i])}</b></td></tr>`).join('')}</table></div>
+        ${distTable(D,sw,'M<sub>II</sub>')}`));
+      const w2=one?restraintWork(D,sw.res,sw.fac,sw.M,[],sw.Rp[0],D.modes[0],'R′').replace(/([−\d.,]+) \+ R′/,'$1 + R′'):'';
+      cards.push(step(++s,one?'Force R′ that causes this sway':`Forces that hold this sway${nm}`,`${w2||`<div class="wlines">${D.modes.map((m,j)=>restraintByWork(D,m,sw.M,sw.Rp[j],`R′<sub>${j+1}${k+1}</sub>`,false)).join('')}</div>`}`)); });
+    const cn=k=>one?'c':`c<sub>${k+1}</sub>`;
+    cards.push(step(++s,'Combine the parts',`<p>The real frame has no roller, so the total force there must be zero.</p><div class="eq">${D.modes.map((_,j)=>`${n2(D.Rk[j])}${D.sways.map((w,k)=>`${w.Rp[j]<0?' − ':' + '}${n2(Math.abs(w.Rp[j]))}${cn(k)}`).join('')} = 0`).join('<br>')}<br><b class="boxed">${D.c.map((v,k)=>`${cn(k)} = ${n3(v)}`).join(', &nbsp;')}</b></div>
+      ${one?`<p>So the real sway is EIΔ = ${n3(D.c[0])} × ${n2(D.sways[0].EID)} = <b>${n2(D.c[0]*D.sways[0].EID)}</b>. ${Math.abs(D.c[0]*D.sways[0].EID)<0.005?`It's zero, so the loads are balanced and the frame doesn't sway at all.`:D.c[0]>0?`It's positive, so the frame really does sway ${dirWord(D.modes[0])}.`:`It's negative, so the frame really sways the opposite way to the sketch.`}</p>`:''}
+      <div class="wtab"><table class="dist"><tr class="mem"><th>End</th>${D.ends.map((x,i)=>`<td class="${i&&D.ends[i-1].n!==x.n?'j0':''}">${x.name}</td>`).join('')}</tr><tr><th>M<sub>I</sub></th>${D.I.M.map((v,i)=>`<td class="${i&&D.ends[i-1].n!==D.ends[i].n?'j0':''}">${n2(v)}</td>`).join('')}</tr>${D.sways.map((w,k)=>`<tr><th>${cn(k)} × M<sub>II</sub></th>${w.M.map((v,i)=>`<td class="${i&&D.ends[i-1].n!==D.ends[i].n?'j0':''}">${n2(v*D.c[k])}</td>`).join('')}</tr>`).join('')}<tr class="tot"><th>M</th>${D.M.map((v,i)=>`<td class="${i&&D.ends[i-1].n!==D.ends[i].n?'j0':''}">${n2(v)}</td>`).join('')}</tr></table></div>`));
+  }
+  cards.push(finalCard(++s,`<table class="sdt"><tr><th>End</th><th>Moment distribution (${mu})</th><th>Exact (${mu})</th></tr>${D.ends.map((x,i)=>`<tr><td>M<sub>${x.name}</sub></td><td><b>${n2(D.M[i])}</b></td><td>${n2(D.exact[i])}</td></tr>`).join('')}</table><p class="status ok">Every joint balances and the moments match the full analysis ✓</p>`));
+  box.innerHTML=`<div class="fm-grid">${solveHead()}${cards.join('')}</div>`; draws.forEach(f=>f()); finalDraw(state.result); return D;
+}
+
+/* ======================= matrices ======================= */
+function mnum(v){ if(typeof v==='string') return v; const a=Math.abs(v); if(a<1e-9) return '0'; const s=v<0?'−':'';
+  if(a>=1e6||a<1e-3){ const e=Math.floor(Math.log10(a)+1e-12); return `${s}${(a/10**e).toFixed(3)}×10<sup>${String(e).replace('-','−')}</sup>`; }
+  return s+(a>=1000?a.toLocaleString('en-US',{maximumFractionDigits:1}):a>=10?a.toFixed(2):a>=1?a.toFixed(4):a>=0.01?String(+a.toPrecision(4)):a.toFixed(6)).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''); }
+// matrix in brackets, with optional code numbers above (cols) and beside (rows)
+function mtx(A,{rows,cols,name,hot}={}){
+  const vec=!Array.isArray(A[0]), M=vec?A.map(x=>[x]):A;
+  return `<span class="mx">${name?`<span class="mxn">${name}</span>`:''}<table class="mtx">${cols?`<tr class="mc">${cols.map(c=>`<td>${c}</td>`).join('')}<td></td></tr>`:''}${M.map((r,i)=>`<tr>${r.map((v,j)=>`<td class="${j===0?'l ':''}${j===r.length-1?'r ':''}${i===0?'t ':''}${i===M.length-1?'b ':''}${hot&&hot(i,j)?'hot':''}">${mnum(v)}</td>`).join('')}${rows?`<td class="mr">${rows[i]}</td>`:cols?'<td class="mr"></td>':''}</tr>`).join('')}</table></span>`;
+}
+const cleanM=A=>{ const top=Math.max(1e-30,...A.flat().map(Math.abs)); return A.map(r=>r.map(v=>Math.abs(v)<1e-11*top?0:v)); };
+const mmul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0))), mtr=A=>A[0].map((_,j)=>A.map(r=>r[j])), mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0));
+/* ----- matrix flexibility (the force method in matrix form) ----- */
+function flexModel(){
+  if(isTruss()) return {error:'truss'};
+  const R=forceMethod(); if(R.error) return R;
+  const sd=slopeDeflection(), Lf=uc(1,'len'), Ff=uc(1,'force'), Mf=uc(1,'moment'), EI=uc(R.EI,'EI'), rot=rd=>rd.d===2;
+  const mem=sd.members.map(m=>{ const h=k=>k===0?R.P0:R.U[k-1], b0=endM(R.P0,m.m).map(v=>v*Mf), b=[0,1].map(e=>R.reds.map((rd,j)=>endM(R.U[j],m.m)[e]*Mf/(rot(rd)?Mf:Ff)));
+    const L=m.L*Lf, f=L/(6*(m.k||1)), F=[[2*f,-f],[-f,2*f]], fem=[m.FEMab*Mf,m.FEMba*Mf], q0=b0.map((v,i)=>v-fem[i]), bt=mtr(b);
+    return {m,L,F,b0,b,fem,dF:mmul(bt,mmul(F,b)),d0:mv(bt,mv(F,q0))}; });
+  const n=R.reds.length, sum=k=>mem.reduce((s,x)=>s+k(x),0), F=R.reds.map((_,i)=>R.reds.map((_,j)=>sum(x=>x.dF[i][j]))), D0=R.reds.map((_,i)=>sum(x=>x.d0[i]));
+  const conv=R.reds.map(rd=>rot(rd)?1:Lf), S=solve({restraints:R.prim,EL:[]}), settled=Object.values(state.settle).some(Boolean);
+  const Ds=R.reds.map((rd,i)=>settled?S.u[3*rd.n+rd.d]*conv[i]*EI:0), pres=R.pres.map((p,i)=>p*conv[i]*EI);
+  const X=solveSmall(F,pres.map((p,i)=>p-D0[i]-Ds[i])); if(!X) return {error:'singular'};
+  const ref=R.X.map((x,i)=>x*(rot(R.reds[i])?Mf:Ff)), top=Math.max(1,...ref.map(Math.abs)), ok=X.every((x,i)=>Math.abs(x-ref[i])<0.01*top);
+  return {R,mem,F,D0,Ds,pres,X,ok,n,EI,settled,Q:mem.map(x=>x.b0.map((v,e)=>v+x.b[e].reduce((s,c,j)=>s+c*X[j],0)))};
+}
+function renderMF(box){
+  const G=flexModel(), t='Matrix flexibility', mu=uu('moment');
+  const msg={truss:'This is a truss. Use Matrix stiffness for it.',unstable:'The structure is unstable. Add or change a support first.',determinate:'This structure is statically determinate, so there are no redundants to solve for.',nopick:'This structure has a closed loop, so its redundants would be internal forces. Use Matrix stiffness for it.',singular:'These redundants don\'t give independent equations. Pick a different set on the Force method page.',primary:'With those redundants removed the structure can move freely. Pick a different set on the Force method page.',count:'Pick the full set of redundants on the Force method page first.'}[G.error]||(G.error?'This structure can\'t be laid out with this method. Use Matrix stiffness instead.':!G.ok?'Stretching of the members matters here, which this page leaves out. Use Matrix stiffness instead.':'');
+  if(msg){ box.innerHTML=`<div class="fm-grid">${solveHead()}${noteCard(t,msg)}</div>`; return; }
+  const {R,mem,n}=G, reds=R.reds, X=i=>`X<sub>${i+1}</sub>`, xs=reds.map((_,i)=>X(i)), en=mem.flatMap(x=>[letter(x.m.a)+letter(x.m.b),letter(x.m.b)+letter(x.m.a)]), unit=rd=>redUnit(rd,true), draws=[], cards=[]; let s=0;
+  cards.push(step(++s,'Redundants and primary structure',`<p>This is the force method written with matrices. The structure is indeterminate to degree <b>${R.det.n}</b>, so release ${n} reaction${n>1?'s':''}. What's left is determinate.</p><div class="chips">${(R.cands||[]).map(c=>{ const i=R.sel.indexOf(c.key); return `<button class="chip" data-key="${c.key}" aria-pressed="${i>=0}">${i>=0?`${X(i)} = `:''}${redHTML(c)}</button>`; }).join('')}</div>${n>1||R.cands.length>n?`<p class="note">Tap a chip to swap which reactions are released.</p>`:''}<canvas class="mini" id="mfPrim"></canvas>`));
+  draws.push(()=>renderMini($('#mfPrim'),{restr:R.prim,EL:R.EL,marks:reds.map((rd,i)=>({n:rd.n,d:rd.d,text:`X${sub(i+1)}`,dashed:true}))}));
+  cards.push(step(++s,'Member end moments: {Q₀} and [b]',`<p><b>{Q₀}</b> holds the end moments of the primary structure under the real loads. Each column of <b>[b]</b> holds the end moments from one redundant set to 1 (${signName()}).</p>
+    <div class="mxrow">${mtx(mem.flatMap(x=>x.b0),{rows:en,name:'{Q₀} ='})}${mtx(cleanM(mem.flatMap(x=>x.b)),{rows:en,cols:xs,name:'[b] ='})}${mtx(mem.flatMap(x=>x.fem),{rows:en,name:'{FEM} ='})}</div><p class="note">{FEM} is the fixed-end moments of the loaded members. It accounts for the bending between the ends.</p>`));
+  cards.push(step(++s,'Member flexibility matrices [f]',`<p>[f] turns end moments into end rotations. It is the inverse of the slope-deflection stiffness.</p><div class="mxrow">${mtx([['2','−1'],['−1','2']],{name:'[f] = <span class="fr"><i>L</i><i>6EI</i></span>'})}</div><div class="mxrow">${mem.map(x=>mtx(x.F,{name:`[f]<sub>${letter(x.m.a)}${letter(x.m.b)}</sub> = <span class="fr"><i>1</i><i>EI</i></span>`})).join('')}</div>`));
+  const f0=mem.map(x=>`${letter(x.m.a)}${letter(x.m.b)}`);
+  cards.push(step(++s,'Structure flexibility [F] and load movements {Δ₀}',`<p>Add up every member: [F] = Σ [b]<sup>T</sup>[f][b] and {Δ₀} = Σ [b]<sup>T</sup>[f]({Q₀} − {FEM}).</p>
+    <div class="wtab"><table class="sdt lft"><tr><th>EI × entry</th>${f0.map(x=>`<th>${x}</th>`).join('')}<th>Total</th></tr>${reds.map((_,i)=>reds.map((_,j)=>j<i?'':`<tr><td>F<sub>${i+1}${j+1}</sub></td>${mem.map(x=>`<td>${mnum(+x.dF[i][j].toFixed(8))}</td>`).join('')}<td><b>${mnum(G.F[i][j])}</b></td></tr>`).join('')).join('')}${reds.map((_,i)=>`<tr><td>Δ<sub>${i+1}0</sub></td>${mem.map(x=>`<td>${mnum(+x.d0[i].toFixed(8))}</td>`).join('')}<td><b>${mnum(G.D0[i])}</b></td></tr>`).join('')}</table></div>
+    <div class="mxrow">${mtx(cleanM(G.F),{name:'[F] = <span class="fr"><i>1</i><i>EI</i></span>'})}${mtx(G.D0,{name:'{Δ₀} = <span class="fr"><i>1</i><i>EI</i></span>'})}</div><p class="note">[F] is symmetric, so F<sub>12</sub> = F<sub>21</sub>.</p>`));
+  const rhs=G.pres.map((p,i)=>p-G.D0[i]-G.Ds[i]);
+  cards.push(step(++s,'Solve for the redundants',`<p>${G.settled?'Each released point must end up exactly where its support is, settlement included':'The supports don\'t move, so each released point must end up back at zero'}: [F]{X} = ${G.settled?'{Δ} − {Δ₀} − {Δ<sub>s</sub>}':'−{Δ₀}'}.</p>${G.settled?`<div class="mxrow">${mtx(G.pres,{name:'EI{Δ} ='})}${mtx(G.Ds,{name:'EI{Δ<sub>s</sub>} ='})}</div><p class="note">{Δ} is the settlement at the released supports. {Δ<sub>s</sub>} is how far settlement of the other supports moves those points.</p>`:''}
+    <div class="mxrow">${mtx(cleanM(G.F))}${mtx(xs)}<span class="mxn">=</span>${mtx(rhs)}</div><div class="eq"><b class="boxed">${reds.map((rd,i)=>`${redHTML(rd)} = ${n3(G.X[i])} ${unit(rd)}`).join('</b> &nbsp; <b class="boxed">')}</b></div>`));
+  cards.push(step(++s,'End moments {Q} = {Q₀} + [b]{X}',`<div class="mxrow">${mtx(G.Q.flat(),{rows:en,name:'{Q} ='})}</div><p class="status ok">These match the full analysis ✓</p>`));
+  cards.push(finalCard(++s));
+  box.innerHTML=`<div class="fm-grid">${solveHead()}${cards.join('')}</div>`; draws.forEach(f=>f()); finalDraw(state.result);
+  box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ let sel=(state.fm.sel||[]).slice(); const k=c.dataset.key; if(sel.includes(k)) return; 
+    for(let i=sel.length-1;i>=0;i--){ const t=sel.slice(); t[i]=k; if(fmStable(t)){ state.fm.sel=t; renderMX(); return; } } toast('That choice would make the primary structure unstable'); });
+}
+/* ----- matrix stiffness ----- */
+function withArea(fn){ const A=state.A; if(state.msReal) state.A=state.msA; try{ return fn(); } finally { state.A=A; } }
+function stiffModel(){
+  const r0=state.result; if(!r0||r0.unstable) return {error:'unstable'};
+  const truss=isTruss(), det=determinacy(), beam=!truss&&det.beamMode, kind=truss?'truss':beam?'beam':'frame';
+  const ref=!truss&&!beam&&state.msReal?withArea(()=>solve()):r0; if(ref.unstable) return {error:'unstable'};
+  const Lf=uc(1,'len'), Ff=uc(1,'force'), Mf=uc(1,'moment'), EA=state.E*1e6*(truss||state.msReal?state.msA:state.A)*1e-4*Ff, EI=uc(curEI(),'EI');
+  const R=restraintsFrom(state.supports), use=truss?[0,1]:beam?[1,2]:[0,1,2], dofs=[], code={};
+  const ok=(n,d)=>!(d===2&&isHingeNode(n)); // rotation at a hinge isn't a joint freedom: each member turns on its own
+  if(!truss&&state.nodes.some((_,n)=>isHingeNode(n)&&Math.abs(jointCouple(n))>1e-9)) return {error:'hinge'};
+  [false,true].forEach(fix=>state.nodes.forEach((_,n)=>use.forEach(d=>{ if(ok(n,d)&&(R[n]||[]).includes(d)===fix){ dofs.push({n,d,fix}); code[n+':'+d]=dofs.length; } })));
+  const nf_=dofs.filter(d=>!d.fix).length;
+  const us=dofs.map(o=>o.d===1&&o.fix&&state.settle[o.n]?-state.settle[o.n]/1000*Lf:0);
+  const mem=state.members.map(([a0,b0],mi)=>{ const swap=beam&&state.nodes[b0][0]<state.nodes[a0][0], [a,b]=swap?[b0,a0]:[a0,b0], dx=(state.nodes[b][0]-state.nodes[a][0])*Lf, dy=(state.nodes[b][1]-state.nodes[a][1])*Lf, L=Math.hypot(dx,dy), c=dx/L, s=dy/L, EIm=EI*memK(mi);
+    let k,T,Qf,rel=[];
+    if(truss){ k=[[EA/L,-EA/L],[-EA/L,EA/L]]; T=[[c,s,0,0],[0,0,c,s]]; Qf=[0,0]; }
+    else { k=localK(EA,EIm,L); T=rotT(c,s);
+      const keep={nodes:state.nodes,members:state.members}, EL=r0.EL.filter(l=>l.m===mi&&(l.type==='udl'||(l.t>1e-6&&l.t<1-1e-6))).map(l=>({...l,m:0})); let f=[0,0,0,0,0,0];
+      if(EL.length){ state.nodes=[keep.nodes[a0],keep.nodes[b0]]; state.members=[[0,1]]; let rr; try{ rr=solve({restraints:{0:[0,1,2],1:[0,1,2]},EL,settle:{},hinges:{}}); } finally { state.nodes=keep.nodes; state.members=keep.members; }
+        const e0=rr.els.find(e=>e.t0<1e-9), e1=rr.els.find(e=>e.t1>1-1e-9), G0=mv(mtr(e0.T),e0.f).slice(0,3), G1=mv(mtr(e1.T),e1.f).slice(3); f=mv(T,(swap?[...G1,...G0]:[...G0,...G1]).map((v,i)=>v*(i%3===2?Mf:Ff))); }
+      Qf=f; if(isHingeNode(a)) rel.push(2); if(isHingeNode(b)) rel.push(5);
+      rel.forEach(z=>{ const kz=k[z][z], k0=k.map(x=>x.slice()), q0=Qf.slice(); for(let i=0;i<6;i++){ Qf[i]=q0[i]-k0[i][z]*q0[z]/kz; for(let j=0;j<6;j++) k[i][j]=k0[i][j]-k0[i][z]*k0[z][j]/kz; } for(let i=0;i<6;i++) k[i][z]=k[z][i]=0; Qf[z]=0; });
+      if(beam){ const ix=[1,2,4,5]; k=ix.map(i=>ix.map(j=>k[i][j])); Qf=ix.map(i=>Qf[i]); T=[0,1,2,3].map(i=>[0,1,2,3].map(j=>i===j?1:0)); } }
+    k=cleanM(k); const K=cleanM(mmul(mtr(T),mmul(k,T))), cd=[a,b].flatMap(n=>use.map(d=>code[n+':'+d]||0)), Fg=mv(mtr(T),Qf);
+    return {mi,a,b,L,c,s,k,T,K,Qf,Fg,cd,rel,EIm,name:letter(a)+letter(b)}; });
+  const N=dofs.length, S=Array.from({length:nf_},()=>new Array(nf_).fill(0)), Pf=new Array(nf_).fill(0), Ps=new Array(nf_).fill(0), P=new Array(N).fill(0), src={};
+  r0.EL.forEach(l=>{ if(l.type==='udl'||(l.t>1e-6&&l.t<1-1e-6)) return; const n=state.members[l.m][l.t<.5?0:1]; if(l.type==='moment'){ const i=code[n+':2']; if(i) P[i-1]+=(l.dir==='ccw'?1:-1)*l.mag*Mf; return; }
+    const d=DIRS[l.dir]; [0,1].forEach(k=>{ const i=code[n+':'+k]; if(i) P[i-1]+=d[k]*l.mag*Ff; }); });
+  mem.forEach((m,q)=>m.cd.forEach((i,p)=>{ if(!i||i>nf_) return; Pf[i-1]+=m.Fg[p]; m.cd.forEach((j,z)=>{ if(!j) return; if(j<=nf_){ S[i-1][j-1]+=m.K[p][z]; (src[i+','+j]=src[i+','+j]||[]).push({q,v:m.K[p][z],p:p+1,z:z+1}); } else Ps[i-1]+=m.K[p][z]*us[j-1]; }); }));
+  const rhs=S.map((_,i)=>P[i]-Pf[i]-Ps[i]), d=nf_?solveSmall(S,rhs):[]; if(!d) return {error:'unstable'};
+  const u=dofs.map((_,i)=>i<nf_?d[i]:us[i]), re=new Array(N).fill(0);
+  mem.forEach(m=>{ m.v=m.cd.map(i=>i?u[i-1]:0); m.u=mv(m.T,m.v); m.Q=mv(m.k,m.u).map((v,i)=>v+m.Qf[i]); mv(mtr(m.T),m.Q).forEach((v,p)=>{ if(m.cd[p]) re[m.cd[p]-1]+=v; }); });
+  const reac=dofs.map((o,i)=>({...o,i,v:re[i]-P[i]})).filter(o=>o.fix), top=Math.max(1,...reac.map(o=>Math.abs(o.v)));
+  const good=reac.every(o=>{ const e=ref.reactions.find(x=>x.n===o.n); return Math.abs((e?[e.Rx,e.Ry,e.Mz][o.d]:0)*(o.d===2?Mf:Ff)-o.v)<0.01*top; });
+  return {kind,truss,beam,dofs,nf:nf_,code,mem,S:cleanM(S),src,P,Pf,Ps,rhs,d,us,reac,good,EA,EI,ref,use};
+}
+function renderMS(box){
+  const G=stiffModel(), title='Matrix stiffness';
+  if(G.error){ box.innerHTML=`<div class="fm-grid">${solveHead()}${noteCard(title,G.error==='hinge'?'A couple is applied right at an internal hinge. Move it slightly onto one of the members so it\'s clear which side it acts on.':'The structure is unstable. Add or change a support first.')}</div>`; return null; }
+  const {kind,truss,beam,dofs,nf:n,mem}=G, fu=uu('force'), lu=uu('len'), mu=uu('moment'), cards=[], draws=[], si=state.units==='si'; let s=0;
+  const free=dofs.slice(0,n), what=d=>['x DOF',beam?'up/down DOF':'y DOF','rotation DOF'][d], cdTxt=(nd,d)=>G.code[nd+':'+d]||'–', dn=o=>`d<sub>${G.code[o.n+':'+o.d]}</sub>`, fc=i=>i>n?`<span class="rs">${i}</span>`:i||'–';
+  const Atxt=si?['mm²',100]:['in²',0.15500031];
+  const area=kind==='beam'?'':`<div class="mset">${truss?'':`<div class="seg"><button data-msr="0" aria-pressed="${!state.msReal}">Members don't stretch</button><button data-msr="1" aria-pressed="${!!state.msReal}">Use a real area</button></div>`}${truss||state.msReal?`<label>A = <span class="num"><input id="msA" type="number" step="any" min="0" value="${+(state.msA*Atxt[1]).toPrecision(6)}" aria-label="Cross-section area"><span>${Atxt[0]}</span></span></label><span class="note">EA = ${mnum(G.EA)} ${fu}</span>`:'<span class="note">Uses a huge EA so the answer matches the other methods. Exam questions usually give you A.</span>'}</div>`;
+  cards.push(step(++s,'Number the degrees of freedom (DOFs)',`<p>Each joint can move in ${truss?'<b>2 ways</b> (x and y)':beam?'<b>2 ways</b> (up/down and rotation)':'<b>3 ways</b> (x, y and rotation)'}. Number the free ones first, then the ones the supports hold. The arrow on each member runs from its beginning to its end.</p>${area}
+    <canvas class="mini" id="msModel" style="height:${beam?250:350}px"></canvas>
+    <div class="wtab"><table class="sdt lft"><tr><th>Joint</th>${beam?'':'<th>X</th><th>Y</th>'}${G.use.map(d=>`<th>${what(d)}</th>`).join('')}</tr>${state.nodes.map((p,i)=>`<tr><td>${letter(i)}</td>${beam?'':`<td>${nf(uc(p[0],'len'))}</td><td>${nf(uc(p[1],'len'))}</td>`}${G.use.map(d=>`<td>${fc(G.code[i+':'+d]||0)}</td>`).join('')}</tr>`).join('')}</table></div>
+    <div class="eq">Free DOFs: n = <b>${n}</b>, so [S] is <b>${n} × ${n}</b></div><p class="note">Grey numbers are held by supports.${!truss&&state.nodes.some((_,i)=>isHingeNode(i))?' At a hinge each member turns by itself, so the hinge has no rotation DOF.':''} Anticlockwise, up and right are positive on this page.</p>`));
+  draws.push(()=>renderMini($('#msModel'),{restr:restraintsFrom(state.supports),noLetters:true,after:()=>{
+    state.nodes.forEach((p,i)=>{ const [x,y]=toS(...p), held=!free.some(o=>o.n===i); label(letter(i),x-(held?22:16),y-(held?6:16),C.muted,'center',13,700); });
+    mem.forEach((m,i)=>{ const A=toS(...state.nodes[m.a]),B=toS(...state.nodes[m.b]),l=Math.hypot(B[0]-A[0],B[1]-A[1]),e=[(B[0]-A[0])/l,(B[1]-A[1])/l],x=(A[0]+B[0])/2,y=(A[1]+B[1])/2; arrow(x+e[0]*12,y+e[1]*12,x+e[0]*30,y+e[1]*30,C.ink,2.4,10);
+      ctx.fillStyle=C.ink; ctx.fillRect(x-9,y-9,18,18); ctx.fillStyle=C.paper; setFont(12.5,700); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),x,y+0.5); });
+    free.forEach(o=>{ const [x,y]=toS(...state.nodes[o.n]), t=String(G.code[o.n+':'+o.d]), c=C.deform;
+      if(o.d===0){ arrow(x+6,y,x+38,y,c,2.4,8); label(t,x+47,y,c,'center',14,700); } else if(o.d===1){ arrow(x,y-6,x,y-38,c,2.4,8); label(t,x+10,y-34,c,'left',14,700); }
+      else { ctx.strokeStyle=c; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(x,y,15,0.15*Math.PI,1.05*Math.PI); ctx.stroke(); arrow(x+15*Math.cos(.28*Math.PI),y+15*Math.sin(.28*Math.PI),x+15*Math.cos(.08*Math.PI),y+15*Math.sin(.08*Math.PI),c,2.2,7); label(t,x+4,y+25,c,'left',14,700); } });
+  }}));
+  cards.push(step(++s,'Member data',`<p>${beam?'Beam members are all horizontal, so there\'s nothing to rotate.':'cos θ = (X<sub>end</sub> − X<sub>begin</sub>)/L and sin θ = (Y<sub>end</sub> − Y<sub>begin</sub>)/L.'} The <b>code numbers</b> list the member's DOFs, beginning joint first.</p><div class="wtab"><table class="sdt lft"><tr><th>No.</th><th>Member</th><th>L (${lu})</th>${beam?'':'<th>cos θ</th><th>sin θ</th>'}${truss?`<th>EA/L (${fu}/${lu})</th>`:`<th>EI (${uu('EI')})</th>`}<th>Codes</th></tr>${mem.map((m,i)=>`<tr><td>${i+1}</td><td>${letter(m.a)} → ${letter(m.b)}</td><td>${nf(m.L)}</td>${beam?'':`<td>${mnum(+m.c.toFixed(4))}</td><td>${mnum(+m.s.toFixed(4))}</td>`}<td>${truss?mnum(G.EA/m.L):mnum(m.EIm)}</td><td>${m.cd.map(fc).join(', ')}</td></tr>`).join('')}</table></div>`));
+  const pat=truss?mtx([['c²','cs','−c²','−cs'],['cs','s²','−cs','−s²'],['−c²','−cs','c²','cs'],['−cs','−s²','cs','s²']],{name:'[K] = <span class="fr"><i>EA</i><i>L</i></span>'})
+    :beam?mtx([['12','6L','−12','6L'],['6L','4L²','−6L','2L²'],['−12','−6L','12','−6L'],['6L','2L²','−6L','4L²']],{name:'[K] = [k] = <span class="fr"><i>EI</i><i>L³</i></span>'})
+    :mtx([['EA/L','0','0','−EA/L','0','0'],['0','12EI/L³','6EI/L²','0','−12EI/L³','6EI/L²'],['0','6EI/L²','4EI/L','0','−6EI/L²','2EI/L'],['−EA/L','0','0','EA/L','0','0'],['0','−12EI/L³','−6EI/L²','0','12EI/L³','−6EI/L²'],['0','6EI/L²','2EI/L','0','−6EI/L²','4EI/L']],{name:'[k] ='});
+  const hot=m=>(i,j)=>m.cd[i]>0&&m.cd[i]<=n&&m.cd[j]>0&&m.cd[j]<=n;
+  cards.push(step(++s,'Member stiffness matrices [K]',`<p>${truss?'For a truss member, work out c², cs and s² once and drop them into this pattern.':beam?'Fill this pattern in for each span.':'Fill in the local matrix [k], then turn it into the global directions: <b>[K] = [T]<sup>T</sup>[k][T]</b>.'} The <span class="hotk">highlighted</span> entries have free code numbers on both sides, so they go into [S].</p><div class="mxrow">${pat}</div>
+    ${mem.map((m,i)=>`<details class="vwork" ${i<(beam||truss?9:1)?'open':''}><summary>Member ${i+1}: ${letter(m.a)} → ${letter(m.b)}</summary>${truss?`<p class="note">EA/L = ${mnum(G.EA/m.L)}, &nbsp;c² = ${mnum(+(m.c*m.c).toFixed(4))}, &nbsp;cs = ${mnum(+(m.c*m.s).toFixed(4))}, &nbsp;s² = ${mnum(+(m.s*m.s).toFixed(4))}</p>`:m.rel.length?`<p class="note">This member is hinged at ${m.rel.map(z=>letter(z===2?m.a:m.b)).join(' and ')}, so its matrix is the 3EI/L version and those rows are zero.</p>`:''}<div class="mxrow">${truss||beam?'':mtx(m.k,{name:`[k<sub>${i+1}</sub>] =`})+mtx(m.T,{name:`[T<sub>${i+1}</sub>] =`})}${mtx(m.K,{rows:m.cd.map(fc),cols:m.cd.map(fc),name:`[K<sub>${i+1}</sub>] =`,hot:hot(m)})}</div></details>`).join('')}`));
+  if(n){
+    const lines=[]; for(let i=1;i<=n;i++) for(let j=i;j<=n;j++){ if(n>3&&i!==j) continue; const L=(G.src[i+','+j]||[]).filter(x=>Math.abs(x.v)>1e-9); lines.push(`<div class="wline">S<sub>${i}${n>9?',':''}${j}</sub> = ${L.length?L.map(x=>`K<sub>${x.p}${x.z}</sub><sup>(${x.q+1})</sup>`).join(' + ')+' = '+L.map((x,k)=>k?(x.v<0?' − ':' + ')+mnum(Math.abs(x.v)):mnum(x.v)).join('')+' = ':''}<b>${mnum(G.S[i-1][j-1])}</b></div>`); }
+    cards.push(step(++s,'Assemble the structure stiffness [S]',`<p>Add each highlighted entry into the row and column of its code numbers. S<sub>ij</sub> is the force needed at DOF i when DOF j moves by 1 and the rest are locked.</p><div class="mxrow">${mtx(G.S,{rows:free.map((_,i)=>i+1),cols:free.map((_,i)=>i+1),name:'[S] ='})}</div><details class="vwork" ${n<=3?'open':''}><summary>${n>3?'Where the diagonal entries come from':'Where each entry comes from'}</summary><div class="wlines">${lines.join('')}</div></details>`));
+    const lf=mem.filter(m=>m.Qf.some(v=>Math.abs(v)>1e-9)), sets=G.Ps.some(v=>Math.abs(v)>1e-9), fr=free.map((_,i)=>i+1);
+    cards.push(step(++s,'Load vectors {P} and {P<sub>f</sub>}',`<p><b>{P}</b>: loads placed right on the joints. <b>{P<sub>f</sub>}</b>: fixed-end forces from loads along the members${truss?', which is always zero for a truss':''}.${sets?' <b>{P<sub>s</sub>}</b>: forces from the support settlement, using the held columns of [K].':''}</p>${lf.map(m=>`<details class="vwork" open><summary>Member ${m.mi+1} (${m.name}) fixed-end forces</summary><div class="mxrow">${beam?'':mtx(m.Qf,{name:'{Q<sub>f</sub>} ='})}${mtx(m.Fg,{rows:m.cd.map(fc),name:beam?'{F<sub>f</sub>} =':'{F<sub>f</sub>} = [T]<sup>T</sup>{Q<sub>f</sub>} =',hot:i=>m.cd[i]>0&&m.cd[i]<=n})}</div></details>`).join('')}
+      <div class="mxrow">${mtx(G.P.slice(0,n),{rows:fr,name:'{P} ='})}${mtx(G.Pf,{rows:fr,name:'{P<sub>f</sub>} ='})}${sets?mtx(G.Ps,{rows:fr,name:'{P<sub>s</sub>} ='}):''}${mtx(G.rhs,{rows:fr,name:`{P} − {P<sub>f</sub>}${sets?' − {P<sub>s</sub>}':''} =`})}</div>`));
+    const dt=(o,v)=>o.d===2?`${n3(v*1000)} mrad`:`${n3(v*(si?1000:12))} ${si?'mm':'in'}`;
+    const S2=G.S, b=G.rhs, dt2=n===2?S2[0][0]*S2[1][1]-S2[0][1]*S2[1][0]:0;
+    cards.push(step(++s,'Solve [S]{d} = {P} − {P<sub>f</sub>}'+(sets?' − {P<sub>s</sub>}':''),`${n===2?`<p>With 2 unknowns, use the determinant.</p><div class="eq">det = (${mnum(S2[0][0])})(${mnum(S2[1][1])}) − (${mnum(S2[0][1])})² = ${mnum(dt2)}<br>d<sub>1</sub> = [(${mnum(b[0])})(${mnum(S2[1][1])}) − (${mnum(S2[0][1])})(${mnum(b[1])})] / det<br>d<sub>2</sub> = [(${mnum(S2[0][0])})(${mnum(b[1])}) − (${mnum(S2[0][1])})(${mnum(b[0])})] / det</div>`:''}<div class="wtab"><table class="sdt lft"><tr><th>DOF</th><th>What it is</th><th>Value</th></tr>${free.map((o,i)=>`<tr><td>d<sub>${i+1}</sub></td><td>${letter(o.n)}, ${o.d===2?'rotation':o.d===1?'up/down':'sideways'}</td><td>${mnum(G.d[i])} ${o.d===2?'rad':lu} = <b>${dt(o,G.d[i])}</b></td></tr>`).join('')}</table></div>`));
+  } else cards.push(step(++s,'No free DOFs',`<p>Every joint is held, so nothing moves at the joints. The member end forces are just the fixed-end forces.</p>`));
+  if(truss) cards.push(step(++s,'Member forces',`<p>Q = (EA/L)[c(u<sub>end</sub> − u<sub>begin</sub>) + s(v<sub>end</sub> − v<sub>begin</sub>)]. Positive is tension.</p><div class="wtab"><table class="sdt lft"><tr><th>Member</th><th>Working</th><th>Force (${fu})</th></tr>${mem.map(m=>{ const q_=m.Q[1], w=[m.v[2]-m.v[0],m.v[3]-m.v[1]]; return `<tr><td>${m.name}</td><td>${mnum(G.EA/m.L)}[(${mnum(+m.c.toFixed(4))})(${mnum(w[0])}) + (${mnum(+m.s.toFixed(4))})(${mnum(w[1])})]</td><td><b>${n2(Math.abs(q_))} ${Math.abs(q_)<0.005?'':q_>0?'T':'C'}</b></td></tr>`; }).join('')}</table></div>`));
+  else cards.push(step(++s,'Member end forces',`<p>${beam?'Pull each member\'s movements {u} out of {d} using its code numbers':'Pull each member\'s movements {v} out of {d} using its code numbers, turn them into local directions {u} = [T]{v}'}, then <b>{Q} = [k]{u} + {Q<sub>f</sub>}</b>.</p>${mem.map((m,i)=>`<details class="vwork" ${beam||i<1?'open':''}><summary>Member ${i+1} (${m.name})</summary><div class="mxrow">${mtx(m.v,{rows:m.cd.map(fc),name:beam?'{u} =':'{v} ='})}${beam?'':mtx(m.u,{name:'{u} ='})}${mtx(m.Q.map(v=>+v.toFixed(3)),{rows:(beam?['V','M','V','M']:['N','V','M','N','V','M']).map((t,z)=>`${t}<sub>${letter(z<(beam?2:3)?m.a:m.b)}</sub>`),name:'{Q} ='})}</div></details>`).join('')}<p class="note">Forces in ${fu}, moments in ${mu}.</p>`));
+  cards.push(step(++s,'Support reactions',`<p>Add up the end forces of the members that meet at each held DOF${G.reac.some(o=>G.P[o.i])?', then take off any load placed right on the support':''}.</p><div class="wtab"><table class="sdt lft"><tr><th>DOF</th><th>Reaction</th><th>Value</th></tr>${G.reac.map(o=>`<tr><td>${o.i+1}</td><td>${redHTML(o)}</td><td><b>${n2(o.v)}</b> ${o.d===2?mu:fu}</td></tr>`).join('')}</table></div><p class="status ${G.good?'ok':'bad'}">${G.good?'These match the full analysis ✓':'These differ from the full analysis, so check the setup.'}</p>`));
+  cards.push(finalCard(++s));
+  box.innerHTML=`<div class="fm-grid">${solveHead()}${cards.join('')}</div>`; draws.forEach(f=>f()); finalDraw(G.ref);
+  box.querySelectorAll('[data-msr]').forEach(b=>b.onclick=()=>{ state.msReal=b.dataset.msr==='1'; recompute(); });
+  const ai=box.querySelector('#msA'); if(ai){ ai.onchange=()=>{ const v=parseFloat(ai.value)/Atxt[1]; if(v>0){ state.msA=v; commitHistory(); recompute(); } }; ai.onkeydown=e=>{ if(e.key==='Enter') ai.blur(); }; }
+  return G;
+}
+function renderMX(){
+  $('#fmN').hidden=!isMx(state.view)||isBeam();
+  const box=$('#mxView'); if(box.hidden) return;
+  if(state.view==='md') renderMD(box); else if(state.view==='mf') renderMF(box); else renderMS(box);
+  wireSolveHead(box); decorateSteps(box);
+}
+let mxW=0; new ResizeObserver(()=>{ const b=$('#mxView'); if(!b.hidden&&b.clientWidth!==mxW){ mxW=b.clientWidth; renderMX(); } }).observe($('#mxView'));
+
+/* ----- step bar: jump between steps, or go through them one at a time ----- */
+const stepPos={};
+function decorateSteps(box){
+  const grid=box.querySelector('.fm-grid'); if(!grid||!$('#xp').hidden) return;
+  const groups=[]; grid.querySelectorAll(':scope > .card').forEach(c=>{ const s=c.querySelector('h3 .step'); if(s||!groups.length) groups.push({t:(()=>{ const h=c.querySelector('h3').cloneNode(true); h.querySelectorAll('.step').forEach(e=>e.remove()); return h.innerHTML; })(),c:[c]}); else groups[groups.length-1].c.push(c); });
+  if(groups.length<2) return;
+  const key=state.view, one=!!state.oneStep, bar=document.createElement('div'); bar.className='stepbar';
+  let cur=clamp(stepPos[key]||0,0,groups.length-1);
+  bar.innerHTML=`<div class="stepnav" role="group" aria-label="Steps">${groups.map((g,i)=>`<button data-i="${i}" title="${g.t.replace(/<[^>]+>/g,'').replace(/"/g,'')}"><b>${i+1}</b><span>${g.t}</span></button>`).join('')}</div><button class="onestep" aria-pressed="${one}">One at a time</button>`;
+  grid.querySelector('.solvehead').after(bar);
+  const foot=document.createElement('div'); foot.className='stepfoot'; foot.innerHTML='<button class="btn" data-go="-1">← Back</button><span></span><button class="btn primary" data-go="1">Next step →</button>'; if(one) grid.appendChild(foot);
+  const nav=bar.querySelector('.stepnav'), mark=()=>{ nav.querySelectorAll('button').forEach((b,i)=>{ if(i===cur) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); }); const b=nav.children[cur]; if(b) nav.scrollLeft=b.offsetLeft-nav.offsetLeft-nav.clientWidth/2+b.offsetWidth/2; stepPos[key]=cur; };
+  const show=()=>{ if(one){ groups.forEach((g,i)=>g.c.forEach(c=>c.classList.toggle('off',i!==cur))); foot.querySelector('span').textContent=`Step ${cur+1} of ${groups.length}`; foot.children[0].disabled=cur===0; foot.children[2].disabled=cur===groups.length-1; } mark(); };
+  const go=i=>{ cur=clamp(i,0,groups.length-1); show(); const off=bar.offsetHeight+10; if(box.scrollHeight<=box.clientHeight+4){ if(!one) groups[cur].c[0].scrollIntoView({behavior:reduceMotion?'auto':'smooth'}); return; } box.scrollTo({top:one?Math.max(0,Math.min(box.scrollTop,bar.offsetTop)):groups[cur].c[0].offsetTop-off,behavior:reduceMotion||one?'auto':'smooth'}); };
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i)); foot.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));
+  bar.querySelector('.onestep').onclick=()=>{ state.oneStep=!one; saveSettings(); rerenderSolve(); if(one) box.scrollTop=0; };
+  box.onscroll=one?null:()=>{ if(box.scrollHeight<=box.clientHeight+4) return; const y=box.scrollTop+bar.offsetHeight+60; let k=0; groups.forEach((g,i)=>{ if(g.c[0].offsetTop<=y) k=i; }); if(box.scrollTop+box.clientHeight>=box.scrollHeight-4) k=groups.length-1; if(k!==cur){ cur=k; mark(); } };
+  show();
+}
 
 /* ---------- slope-deflection table ---------- */
 function renderSD(){
@@ -5082,10 +5657,10 @@ function loadSettings(){
     if(s.units==='si'||s.units==='us') state.units=s.units;
     if(['auto','light','dark'].includes(s.theme)) state.theme=s.theme;
     if(s.colors&&typeof s.colors==='object') state.colors=s.colors;
-    state.eachColor=!!s.eachColor; if(typeof s.ccw==='boolean') state.ccw=s.ccw; if(typeof s.sdMod==='boolean') state.sdMod=s.sdMod; }catch(e){}
+    state.eachColor=!!s.eachColor; if(typeof s.ccw==='boolean') state.ccw=s.ccw; if(typeof s.sdMod==='boolean') state.sdMod=s.sdMod; state.oneStep=!!s.oneStep; }catch(e){}
   applyTheme(); applyColors();
 }
-function saveSettings(){ try{ localStorage.setItem('bfp-settings',JSON.stringify({units:state.units,theme:state.theme,colors:state.colors,eachColor:state.eachColor,ccw:state.ccw,sdMod:state.sdMod})); }catch(e){} }
+function saveSettings(){ try{ localStorage.setItem('bfp-settings',JSON.stringify({units:state.units,theme:state.theme,colors:state.colors,eachColor:state.eachColor,ccw:state.ccw,sdMod:state.sdMod,oneStep:state.oneStep})); }catch(e){} }
 function applyTheme(){ if(state.theme==='auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=state.theme; }
 function applyColors(){ const st=document.documentElement.style; COLOR_KEYS.forEach(([k])=>{ if(state.colors[k]) st.setProperty('--'+k,state.colors[k]); else st.removeProperty('--'+k); }); }
 function refreshAll(){
